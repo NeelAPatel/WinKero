@@ -1,0 +1,175 @@
+using EasyWindowsTerminalControl;
+using EasyWindowsTerminalControl.Internals;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using WinKero.Terminal.Native.ProcessHosting;
+using WinKero.Core.Terminal;
+
+namespace WinKero.Terminal.Native;
+
+/// <summary>WinKero's only UI boundary around the current Windows Terminal/ConPTY wrapper.</summary>
+public sealed class TerminalHostControl : UserControl, IDisposable
+{
+    private readonly EasyTerminalControl _terminal;
+    private readonly TerminalMetadataParser _metadata = new();
+    private readonly TerminalLaunchRequest _request;
+    private readonly string? _descriptorPath;
+    private readonly BoundedTerminalHistoryBuffer _searchHistory = new(25_000);
+    private readonly BoundedTerminalHistoryBuffer? _history;
+    private readonly string? _historyFilePath;
+    private readonly System.Threading.Timer? _historyTimer;
+    private readonly SemaphoreSlim _historySaveGate = new(1, 1);
+    private string _restoredHistory = string.Empty;
+    private volatile bool _historyDirty;
+    private bool _historyInjected;
+    private bool _disposed;
+
+    public TerminalHostControl(TerminalLaunchRequest request)
+    {
+        if (request.LaunchMode != WinKero.Core.Models.ShellLaunchMode.Normal)
+            throw new InvalidOperationException("Administrator terminals must be created through WinKero.ElevatedHost.");
+        _request = request;
+        var directWorkingDirectory = ResolveWorkingDirectory(request);
+        PreparedShellLaunch prepared;
+        if (request.Profile.EnvironmentOverrides.Count > 0)
+        {
+            if (string.IsNullOrWhiteSpace(request.ProcessHostPath) || string.IsNullOrWhiteSpace(request.LaunchDescriptorDirectory))
+                throw new InvalidOperationException("A WinKero ProcessHost path and launch descriptor directory are required for shell environment overrides.");
+            prepared = ShellLaunchPreparation.Prepare(request.Profile, directWorkingDirectory, request.ProcessHostPath, request.LaunchDescriptorDirectory);
+        }
+        else
+            prepared = new PreparedShellLaunch(request.Profile.ExecutablePath, request.Profile.Arguments, directWorkingDirectory);
+        _descriptorPath = prepared.DescriptorPath;
+        if (request.RestoreHistory && !string.IsNullOrWhiteSpace(request.HistoryFilePath))
+        {
+            _historyFilePath = request.HistoryFilePath;
+            _history = new BoundedTerminalHistoryBuffer(Math.Max(1, request.MaxHistoryLines));
+            _restoredHistory = TerminalHistoryFileStore.Load(_historyFilePath);
+            _historyTimer = new System.Threading.Timer(_ => _ = FlushHistoryAsync(), null, Timeout.Infinite, Timeout.Infinite);
+        }
+        _terminal = new EasyTerminalControl
+        {
+            StartupCommandLine = WindowsCommandLine.Build(prepared.ExecutablePath, prepared.Arguments),
+            WorkingDirectory = prepared.WorkingDirectory,
+            LogConPTYOutput = false,
+            Win32InputMode = true,
+            FontFamilyWhenSettingTheme = new Microsoft.UI.Xaml.Media.FontFamily(request.FontFamily),
+            FontSizeWhenSettingTheme = (int)Math.Clamp(Math.Round(request.FontSize), 8, 32),
+            Theme = TerminalThemeCatalog.Create(request.ThemeId, request.CursorShape, request.BlinkCursor),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch
+        };
+        _terminal.ConPTYTerm.InterceptOutputToUITerminal = InterceptOutput;
+        _terminal.ConPTYTerm.TermReady += OnTermReady;
+        _metadata.TitleChanged += (_, value) => TitleChanged?.Invoke(this, value);
+        _metadata.CurrentDirectoryChanged += (_, value) => CurrentDirectoryChanged?.Invoke(this, value);
+        Content = _terminal;
+        Unloaded += OnUnloaded;
+    }
+
+    public event EventHandler<string>? TitleChanged;
+    public event EventHandler<string>? CurrentDirectoryChanged;
+    public string? CurrentTitle => _metadata.LastTitle;
+    public string? CurrentDirectory => _metadata.LastCurrentDirectory ?? _request.WorkingDirectory;
+    public bool HasExited => _terminal.ConPTYTerm.Process?.HasExited ?? false;
+    public int? ProcessId => _terminal.ConPTYTerm.Process is ProcessFactory.WrappedProcess process ? process.Pid : null;
+    public EasyTerminalControl InnerControl => _terminal;
+
+    public void WriteInput(string value) => _terminal.ConPTYTerm.WriteToTerm(value.AsSpan());
+    public string TakeSelectedText() => _terminal.Terminal.GetSelectedText();
+    public IReadOnlyList<TerminalHistoryMatch> SearchOutput(string query, int maxResults = 100) => TerminalHistorySearch.FindLines(_searchHistory.GetText(), query, maxResults);
+    public void ApplyCursor() => _terminal.ConPTYTerm.WriteToUITerminal(TerminalCursorSequence.Build(_request.CursorShape, _request.BlinkCursor));
+
+    public void ApplyAppearance(string themeId, string fontFamily, double fontSize, WinKero.Core.Models.CursorShape cursorShape, bool blinkCursor)
+    {
+        ThrowIfDisposed();
+        _terminal.FontFamilyWhenSettingTheme = new Microsoft.UI.Xaml.Media.FontFamily(fontFamily);
+        _terminal.FontSizeWhenSettingTheme = (int)Math.Clamp(Math.Round(fontSize), 8, 32);
+        _terminal.Theme = TerminalThemeCatalog.Create(themeId, cursorShape, blinkCursor);
+        _terminal.ConPTYTerm.WriteToUITerminal(TerminalCursorSequence.Build(cursorShape, blinkCursor));
+    }
+
+    public async Task RestartAsync()
+    {
+        ThrowIfDisposed();
+        await _terminal.RestartTerm().ConfigureAwait(true);
+        _terminal.ConPTYTerm.InterceptOutputToUITerminal = InterceptOutput;
+        _terminal.ConPTYTerm.TermReady += OnTermReady;
+    }
+
+    public void Stop()
+    {
+        if (_disposed) return;
+        try { _terminal.ConPTYTerm.CloseStdinToApp(); } catch { }
+        try { _terminal.ConPTYTerm.StopExternalTermOnly(); } catch { }
+    }
+
+    private void InterceptOutput(ref Span<char> output)
+    {
+        _metadata.Push(output);
+        var plain = TerminalHistorySanitizer.ToPlainText(output);
+        if (plain.Length > 0) _searchHistory.Append(plain);
+        if (_history is not null && plain.Length > 0)
+        {
+            _history.Append(plain);
+            _historyDirty = true;
+            _historyTimer?.Change(2000, Timeout.Infinite);
+        }
+    }
+
+    private void OnTermReady(object? sender, EventArgs e)
+    {
+        ApplyCursor();
+        InjectRestoredHistory();
+    }
+
+    private void InjectRestoredHistory()
+    {
+        if (_historyInjected || string.IsNullOrWhiteSpace(_restoredHistory)) return;
+        _historyInjected = true;
+        var normalized = _restoredHistory.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\r\n", StringComparison.Ordinal);
+        _terminal.ConPTYTerm.WriteToUITerminal("\r\n\x1b[2m──────── Session Contents Restored ────────\x1b[0m\r\n");
+        _terminal.ConPTYTerm.WriteToUITerminal(normalized);
+        _terminal.ConPTYTerm.WriteToUITerminal("\r\n\x1b[2m──────── Fresh Shell ──────────────────────\x1b[0m\r\n");
+    }
+
+    private async Task FlushHistoryAsync()
+    {
+        if (!_historyDirty || _history is null || string.IsNullOrWhiteSpace(_historyFilePath)) return;
+        await _historySaveGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (!_historyDirty) return;
+            var snapshot = _history.GetText();
+            await TerminalHistoryFileStore.SaveAsync(_historyFilePath, snapshot).ConfigureAwait(false);
+            _historyDirty = false;
+        }
+        catch { }
+        finally { _historySaveGate.Release(); }
+    }
+    private void OnUnloaded(object sender, RoutedEventArgs e) { if (_disposed) return; }
+
+    private static string? ResolveWorkingDirectory(TerminalLaunchRequest request) => request.Profile.StartingDirectoryPolicy switch
+    {
+        WinKero.Core.Models.StartingDirectoryPolicy.Custom when !string.IsNullOrWhiteSpace(request.Profile.CustomStartingDirectory) => Environment.ExpandEnvironmentVariables(request.Profile.CustomStartingDirectory),
+        WinKero.Core.Models.StartingDirectoryPolicy.ProfileDefault => null,
+        _ => request.WorkingDirectory
+    };
+
+    private void ThrowIfDisposed() { ObjectDisposedException.ThrowIf(_disposed, this); }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        Stop();
+        _disposed = true;
+        Unloaded -= OnUnloaded;
+        _terminal.ConPTYTerm.TermReady -= OnTermReady;
+        _terminal.ConPTYTerm.InterceptOutputToUITerminal = null;
+        _historyTimer?.Dispose();
+        if (_historyDirty) try { FlushHistoryAsync().GetAwaiter().GetResult(); } catch { }
+        _historySaveGate.Dispose();
+        if (_descriptorPath is not null && File.Exists(_descriptorPath)) try { File.Delete(_descriptorPath); } catch { }
+        GC.SuppressFinalize(this);
+    }
+}

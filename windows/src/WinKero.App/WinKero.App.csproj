@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.26100.0</TargetPlatformMinVersion>
+    <AssemblyName>WinKero</AssemblyName>
+    <RootNamespace>WinKero.App</RootNamespace>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <!-- WinKero Version # is located in Directory.Build.props -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WinKero.Core/WinKero.Core.csproj" />
+    <ProjectReference Include="../WinKero.Terminal.Native/WinKero.Terminal.Native.csproj" />
+    <ProjectReference Include="../WinKero.ProcessHost/WinKero.ProcessHost.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../WinKero.ElevatedHost/WinKero.ElevatedHost.csproj" ReferenceOutputAssembly="false" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+  </ItemGroup>
+
+  <Target Name="CopyWinKeroHelpers" AfterTargets="Build">
+    <ItemGroup>
+      <WinKeroProcessHostFiles Include="$(MSBuildThisFileDirectory)..\WinKero.ProcessHost\bin\$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\**\*" />
+      <WinKeroElevatedHostFiles Include="$(MSBuildThisFileDirectory)..\WinKero.ElevatedHost\bin\$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WinKeroProcessHostFiles)" DestinationFiles="@(WinKeroProcessHostFiles->'$(OutDir)helpers\process\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(WinKeroElevatedHostFiles)" DestinationFiles="@(WinKeroElevatedHostFiles->'$(OutDir)helpers\elevated\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
