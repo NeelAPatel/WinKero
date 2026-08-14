@@ -1,0 +1,112 @@
+<Window
+    x:Class="WinKero.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="MainRoot" Background="{ThemeResource WinKeroPaneBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Background="{ThemeResource WinKeroSidebarBrush}" Padding="8,0,148,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="ToggleLeftSidebarButton" Style="{StaticResource CompactIconButtonStyle}" ToolTipService.ToolTip="Toggle projects sidebar">
+                <FontIcon Glyph="&#xE700;" FontSize="12" />
+            </Button>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="8,0,0,0">
+                <TextBlock Text="WinKero" FontWeight="SemiBold" FontSize="13" />
+                <TextBlock Text="{x:Bind AppVersionText, Mode=OneTime}" Style="{StaticResource QuietCaptionStyle}" VerticalAlignment="Center" />
+            </StackPanel>
+            <Grid x:Name="TitleDragRegion" Grid.Column="2" Background="Transparent" />
+            <Button x:Name="CommandPaletteButton" Grid.Column="3" Style="{StaticResource CompactIconButtonStyle}" ToolTipService.ToolTip="Command palette (Ctrl+Shift+P)">
+                <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE721;" FontSize="12" /><TextBlock Text="Command" FontSize="12" /></StackPanel>
+            </Button>
+            <Button x:Name="ToggleRightSidebarButton" Grid.Column="4" Style="{StaticResource CompactIconButtonStyle}" ToolTipService.ToolTip="Toggle contextual sidebar">
+                <FontIcon Glyph="&#xE90E;" FontSize="12" />
+            </Button>
+        </Grid>
+
+        <Grid Grid.Row="1" x:Name="WorkspaceGrid">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LeftColumn" Width="200" MinWidth="0" />
+                <ColumnDefinition x:Name="LeftSplitterColumn" Width="4" />
+                <ColumnDefinition Width="*" MinWidth="360" />
+                <ColumnDefinition x:Name="RightSplitterColumn" Width="4" />
+                <ColumnDefinition x:Name="RightColumn" Width="340" MinWidth="0" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="LeftSidebar" Grid.Column="0" Background="{ThemeResource WinKeroSidebarBrush}" BorderBrush="{ThemeResource WinKeroBorderBrush}" BorderThickness="0,0,1,0">
+                <Grid Padding="8">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <Grid Margin="2,0,2,7">
+                        <TextBlock Text="Projects" Style="{StaticResource SidebarHeaderStyle}" VerticalAlignment="Center" />
+                        <Button x:Name="NewProjectButton" HorizontalAlignment="Right" Style="{StaticResource CompactIconButtonStyle}" ToolTipService.ToolTip="Open project folder"><FontIcon Glyph="&#xE710;" FontSize="12" /></Button>
+                    </Grid>
+                    <ListView x:Name="ProjectList" Grid.Row="1" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="ProjectList_ItemClick" RightTapped="ProjectList_RightTapped" Background="Transparent" BorderThickness="0">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="4,5" MinWidth="120">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE8B7;" FontSize="14" Margin="0,1,8,0" />
+                                    <StackPanel Grid.Column="1" Spacing="1">
+                                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Subtitle}" Foreground="{ThemeResource WinKeroMutedBrush}" Opacity="0.82" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <Grid Grid.Row="2" Margin="0,7,0,0">
+                        <Button x:Name="SettingsButton" Style="{StaticResource CompactIconButtonStyle}" ToolTipService.ToolTip="Settings"><FontIcon Glyph="&#xE713;" FontSize="13" /></Button>
+                        <Button x:Name="NewWindowButton" HorizontalAlignment="Right" Style="{StaticResource CompactIconButtonStyle}" ToolTipService.ToolTip="New window"><FontIcon Glyph="&#xE8A7;" FontSize="13" /></Button>
+                    </Grid>
+                </Grid>
+            </Border>
+            <Border x:Name="LeftResizeGrip" Grid.Column="1" Background="Transparent" />
+
+            <Grid Grid.Column="2" Background="{ThemeResource WinKeroPaneBrush}">
+                <Grid.RowDefinitions><RowDefinition Height="38" /><RowDefinition Height="*" /><RowDefinition Height="32" /></Grid.RowDefinitions>
+                <Grid Grid.Row="0" BorderBrush="{ThemeResource WinKeroBorderBrush}" BorderThickness="0,0,0,1">
+                    <TabView x:Name="SessionTabs" IsAddTabButtonVisible="False" CanReorderTabs="True" CanDragTabs="True" TabWidthMode="Compact" TabDragStarting="SessionTabs_TabDragStarting" TabDragCompleted="SessionTabs_TabDragCompleted" TabCloseRequested="SessionTabs_TabCloseRequested" SelectionChanged="SessionTabs_SelectionChanged" />
+                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="0" Margin="0,0,2,0" Background="{ThemeResource WinKeroPaneBrush}">
+                        <SplitButton x:Name="NewSessionSplitButton" ToolTipService.ToolTip="New terminal session" Padding="8,4"><FontIcon Glyph="&#xE710;" FontSize="11" /></SplitButton>
+                    </StackPanel>
+                </Grid>
+                <Grid x:Name="PaneWorkspace" Grid.Row="1" Background="{ThemeResource WinKeroTerminalBrush}" AllowDrop="True" DragOver="PaneWorkspace_DragOver" DragLeave="PaneWorkspace_DragLeave" Drop="PaneWorkspace_Drop">
+                    <Grid x:Name="PaneWorkspaceContent" />
+                    <Border x:Name="PaneDropHint" Visibility="Collapsed" IsHitTestVisible="False" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" BorderThickness="2" Background="#220078D4" CornerRadius="5" Margin="8" />
+                </Grid>
+                <Grid x:Name="StatusToolbar" Grid.Row="2" Padding="9,0" Background="{ThemeResource WinKeroSidebarBrush}" BorderBrush="{ThemeResource WinKeroBorderBrush}" BorderThickness="0,1,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <Button x:Name="BranchButton" Style="{StaticResource CompactIconButtonStyle}" Padding="4,1" MinHeight="24"><StackPanel Orientation="Horizontal" Spacing="5"><FontIcon Glyph="&#xE8A1;" FontSize="11" /><TextBlock x:Name="BranchText" Text="No Git Repository" FontSize="11" /></StackPanel></Button>
+                        <TextBlock x:Name="AddedText" Text="" FontSize="11" Foreground="{ThemeResource WinKeroMutedBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="DeletedText" Text="" FontSize="11" Foreground="{ThemeResource WinKeroMutedBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="CleanStateText" Text="" FontSize="11" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock x:Name="ProjectPathText" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource QuietCaptionStyle}" TextTrimming="CharacterEllipsis" MaxWidth="440" />
+                </Grid>
+            </Grid>
+
+            <Border x:Name="RightResizeGrip" Grid.Column="3" Background="Transparent" />
+            <Border x:Name="RightSidebar" Grid.Column="4" Background="{ThemeResource WinKeroSidebarBrush}" BorderBrush="{ThemeResource WinKeroBorderBrush}" BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="42" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <SelectorBar x:Name="RightPanelSelector" Margin="7,5" SelectionChanged="RightPanelSelector_SelectionChanged">
+                        <SelectorBarItem Text="Info" Tag="Info"><SelectorBarItem.Icon><FontIcon Glyph="&#xE946;" /></SelectorBarItem.Icon></SelectorBarItem>
+                        <SelectorBarItem Text="Files" Tag="Files"><SelectorBarItem.Icon><SymbolIcon Symbol="Folder" /></SelectorBarItem.Icon></SelectorBarItem>
+                        <SelectorBarItem Text="Git" Tag="Git"><SelectorBarItem.Icon><FontIcon Glyph="&#xE8A1;" /></SelectorBarItem.Icon></SelectorBarItem>
+                    </SelectorBar>
+                    <Grid x:Name="RightPanelHost" Grid.Row="1" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <InfoBar x:Name="GlobalInfoBar" Grid.Row="1" IsOpen="False" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" MaxWidth="700" IsClosable="True" />
+    </Grid>
+</Window>

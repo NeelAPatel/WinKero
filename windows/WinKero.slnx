@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WinKero.Core/WinKero.Core.csproj" />
+    <Project Path="src/WinKero.Terminal.Native/WinKero.Terminal.Native.csproj" />
+    <Project Path="src/WinKero.ElevatedHost/WinKero.ElevatedHost.csproj" />
+    <Project Path="src/WinKero.ProcessHost/WinKero.ProcessHost.csproj" />
+    <Project Path="src/WinKero.App/WinKero.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WinKero.Core.Tests/WinKero.Core.Tests.csproj" />
+    <Project Path="tests/WinKero.IntegrationTests/WinKero.IntegrationTests.csproj" />
+    <Project Path="tests/WinKero.SmokeTests/WinKero.SmokeTests.csproj" />
+  </Folder>
+</Solution>

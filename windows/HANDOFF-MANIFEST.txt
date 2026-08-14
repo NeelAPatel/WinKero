@@ -1,0 +1,9 @@
+WinKero v0.1 source handoff
+
+Source branch: build/v0.1
+Source commit: d8539223e4ddb5f4167b61250578ad559afc4f13
+Canonical spec: CANONICAL-SPEC.md
+Verification report: TEST-REPORT.md
+
+This archive contains the Git-tracked source tree only. It intentionally excludes .git, bin/, obj/, artifacts/, caches, and machine-local files.
+The ChatGPT build environment could not execute the Windows/WinUI build; run scripts/Verify-Environment.ps1, scripts/Build.ps1, and scripts/Test.ps1 on the target Windows Insider machine.
