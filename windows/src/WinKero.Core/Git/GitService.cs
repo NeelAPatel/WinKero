@@ -104,6 +104,28 @@ public sealed class GitService(IGitCommandRunner runner)
         return result.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
+    public async Task<IReadOnlySet<string>> GetIgnoredPathsAsync(string repo, IEnumerable<string> relativePaths, CancellationToken ct = default)
+    {
+        var normalized = relativePaths
+            .Where(path => !string.IsNullOrWhiteSpace(path))
+            .Select(path => path.Replace('\\', '/').TrimStart('/'))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (normalized.Length == 0) return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        var ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var chunk in normalized.Chunk(128))
+        {
+            ct.ThrowIfCancellationRequested();
+            var result = await _runner.RunAsync(GitCommands.CheckIgnored(repo, chunk), ct).ConfigureAwait(false);
+            if (result.ExitCode is not 0 and not 1) result.EnsureSuccess("check ignored files");
+            if (result.ExitCode != 0) continue;
+            foreach (var path in result.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries))
+                ignored.Add(path.Replace('\\', '/').TrimStart('/'));
+        }
+        return ignored;
+    }
+
     private async Task RunOk(GitCommand command, string operation, CancellationToken ct)
     {
         var result = await _runner.RunAsync(command, ct).ConfigureAwait(false);

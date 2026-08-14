@@ -33,7 +33,11 @@ public sealed record GitStatusSnapshot(GitBranchInfo Branch, IReadOnlyList<GitFi
     public int ConflictCount => Files.Count(f => f.IsConflict);
 }
 
-public sealed record GitCommand(string FileName, IReadOnlyList<string> Arguments, string WorkingDirectory);
+public sealed record GitCommand(string FileName, IReadOnlyList<string> Arguments, string WorkingDirectory)
+{
+    // Optional stdin keeps path batching safe for filenames containing whitespace/newlines.
+    public string? StandardInput { get; init; }
+}
 public sealed record GitCommandResult(int ExitCode, string StandardOutput, string StandardError)
 {
     public bool Success => ExitCode == 0;

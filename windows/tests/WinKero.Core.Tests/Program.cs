@@ -10,6 +10,7 @@ internal static class Program
         cases.AddRange(ShellProfileTests.Cases());
         cases.AddRange(GitParsingTests.Cases());
         cases.AddRange(GitCommitPolicyTests.Cases());
+        cases.AddRange(FileTreeServiceTests.Cases());
         cases.AddRange(DiffParsingTests.Cases());
         cases.AddRange(SearchTests.Cases());
         cases.AddRange(EditorTests.Cases());

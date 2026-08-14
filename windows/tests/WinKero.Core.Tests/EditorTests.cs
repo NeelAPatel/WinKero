@@ -29,7 +29,9 @@ internal static class EditorTests
         AssertEx.True(tree.Children.Any(c => c.Name == "src"));
         AssertEx.False(tree.Children.Any(c => c.Name == ".git"));
         var src = tree.Children.Single(c => c.Name == "src");
-        AssertEx.True(src.Children.Any(c => c.Name == "Ω.cs"));
+        AssertEx.Equal(0, src.Children.Count, "The root snapshot must stay shallow.");
+        var srcChildren = await FileTreeService.EnumerateDirectoryAsync(temp.Path, src.FullPath);
+        AssertEx.True(srcChildren.Any(c => c.Name == "Ω.cs"));
     }
 
     private static async Task DirtyExternalConflict()

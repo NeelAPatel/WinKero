@@ -2,7 +2,7 @@ namespace WinKero.Core.Git;
 
 public static class GitCommands
 {
-    public static GitCommand Status(string cwd) => Cmd(cwd, "status", "--porcelain=v2", "-z", "--branch", "--ignored=matching");
+    public static GitCommand Status(string cwd) => Cmd(cwd, "status", "--porcelain=v2", "-z", "--branch", "--untracked-files=normal");
     public static GitCommand Stage(string cwd, IEnumerable<string> paths) => Cmd(cwd, ["add", "--", .. paths]);
     public static GitCommand Unstage(string cwd, IEnumerable<string> paths) => Cmd(cwd, ["restore", "--staged", "--", .. paths]);
     public static GitCommand Discard(string cwd, IEnumerable<string> paths) => Cmd(cwd, ["restore", "--worktree", "--", .. paths]);
@@ -31,6 +31,11 @@ public static class GitCommands
     public static GitCommand DiffStaged(string cwd, string? path = null) => path is null ? Cmd(cwd, "diff", "--cached", "--no-ext-diff", "--binary") : Cmd(cwd, "diff", "--cached", "--no-ext-diff", "--binary", "--", path);
     public static GitCommand DiffCommit(string cwd, string commit) => Cmd(cwd, "show", "--no-ext-diff", "--format=", "--binary", commit);
     public static GitCommand ListTrackedAndUntracked(string cwd) => Cmd(cwd, "ls-files", "-z", "--cached", "--others", "--exclude-standard");
+    public static GitCommand CheckIgnored(string cwd, IReadOnlyList<string> paths)
+        => Cmd(cwd, "check-ignore", "-z", "--stdin") with
+        {
+            StandardInput = string.Join("\0", paths) + "\0"
+        };
 
     public static GitCommand Cmd(string cwd, params string[] args) => new("git", args, cwd);
     public static GitCommand Cmd(string cwd, IReadOnlyList<string> args) => new("git", args, cwd);
