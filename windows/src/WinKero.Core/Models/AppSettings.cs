@@ -1,6 +1,7 @@
 namespace WinKero.Core.Models;
 
 public enum AppearanceMode { System, Light, Dark }
+public enum UiDensityMode { Legacy, Default, Compact }
 public enum ToolbarVisibilityMode { Hide, Auto, AlwaysShow }
 public enum CursorShape { Block, Bar, Underline }
 public enum FontWeightChoice { Light, Regular, Medium, SemiBold, Bold }
@@ -13,9 +14,10 @@ public sealed record ThemeSettings
 
 public sealed record AppSettings
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
     public int SchemaVersion { get; init; } = CurrentSchemaVersion;
     public AppearanceMode Appearance { get; init; } = AppearanceMode.System;
+    public UiDensityMode UiDensity { get; init; } = UiDensityMode.Legacy;
     public ToolbarVisibilityMode ToolbarVisibility { get; init; } = ToolbarVisibilityMode.Auto;
     public ThemeSettings Themes { get; init; } = new();
     public string FontFamily { get; init; } = "JetBrains Mono";
@@ -32,5 +34,5 @@ public sealed record AppSettings
     public int MaxHistoryLinesPerTerminal { get; init; } = 10_000;
     public long MaxHistoryBytesGlobal { get; init; } = 128L * 1024 * 1024;
 
-    public static AppSettings CreateDefault() => new();
+    public static AppSettings CreateDefault() => new() { UiDensity = UiDensityMode.Default };
 }

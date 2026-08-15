@@ -23,6 +23,7 @@ public static class SettingsService
         return settings with
         {
             SchemaVersion = AppSettings.CurrentSchemaVersion,
+            UiDensity = Enum.IsDefined(settings.UiDensity) ? settings.UiDensity : UiDensityMode.Default,
             FontFamily = string.IsNullOrWhiteSpace(settings.FontFamily) ? "Cascadia Mono" : settings.FontFamily.Trim(),
             FontSize = Math.Clamp(settings.FontSize, 8, 32),
             SidebarFontSize = Math.Clamp(settings.SidebarFontSize, 9, 18),
@@ -41,7 +42,9 @@ public static class SettingsService
         if (settings.SchemaVersion > AppSettings.CurrentSchemaVersion)
             throw new InvalidDataException($"Settings schema {settings.SchemaVersion} is newer than supported schema {AppSettings.CurrentSchemaVersion}.");
 
-        // v0 schema was the development shape immediately before v0.1 freeze; fields map directly.
+        // v0 was the development shape immediately before v0.1 freeze.
+        // v1 predates UI density. Missing UiDensity values deserialize to Legacy so the
+        // stabilized v0.1.1 appearance remains the compatibility baseline.
         return Validate(settings with { SchemaVersion = AppSettings.CurrentSchemaVersion });
     }
 }

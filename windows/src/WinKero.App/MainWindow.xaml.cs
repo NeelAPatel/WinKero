@@ -53,6 +53,7 @@ public sealed partial class MainWindow : Window
         _services = services;
         _state = StatePersistenceService.MigrateAndValidate(new AppState { Windows = [state] }).Windows[0];
         InitializeComponent();
+        _app.RegisterUiDensityRoot(MainRoot);
         ApplyAppearanceTheme(_services.Settings.Appearance);
         Title = "WinKero";
         ExtendsContentIntoTitleBar = true;

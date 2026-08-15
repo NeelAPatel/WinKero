@@ -1,5 +1,7 @@
 # WinKero Commands
 
+Verification/iteration contract: `docs/development-workflow.md`
+
 Run from:
 
 ```powershell

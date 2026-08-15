@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using WinKero.App.DesignSystem;
 using WinKero.Core.Models;
 using WinKero.Core.Services;
 using WinKero.App.Services;
@@ -8,6 +9,7 @@ namespace WinKero.App;
 public partial class App : Application
 {
     private readonly List<MainWindow> _windows = [];
+    private readonly List<WeakReference<FrameworkElement>> _densityRoots = [];
     public AppServices Services { get; } = new();
 
     public App()
@@ -116,6 +118,34 @@ public partial class App : Application
         Services.State = StatePersistenceService.MigrateAndValidate(state);
         await Services.SaveStateDebouncedAsync();
     }
+
+    public void RegisterUiDensityRoot(FrameworkElement root)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        PruneUiDensityRoots();
+
+        if (!_densityRoots.Any(reference => reference.TryGetTarget(out var existing) && ReferenceEquals(existing, root)))
+            _densityRoots.Add(new WeakReference<FrameworkElement>(root));
+
+        UiDensityController.Apply(root, Services.Settings.UiDensity);
+    }
+
+    public void ApplyUiDensity(UiDensityMode mode)
+    {
+        for (var index = _densityRoots.Count - 1; index >= 0; index--)
+        {
+            if (!_densityRoots[index].TryGetTarget(out var root))
+            {
+                _densityRoots.RemoveAt(index);
+                continue;
+            }
+
+            UiDensityController.Apply(root, mode);
+        }
+    }
+
+    private void PruneUiDensityRoots()
+        => _densityRoots.RemoveAll(reference => !reference.TryGetTarget(out _));
 
     public void ApplyApplicationTheme(AppearanceMode mode)
     {

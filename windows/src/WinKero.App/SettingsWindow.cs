@@ -31,6 +31,7 @@ public sealed class SettingsWindow : Window
         Title = "WinKero Settings";
         AppWindow.Resize(new Windows.Graphics.SizeInt32(900, 720));
         BuildShell();
+        _app.RegisterUiDensityRoot(_root);
         ApplyTheme();
         Activated += SettingsWindow_Activated;
     }
@@ -41,6 +42,7 @@ public sealed class SettingsWindow : Window
         Content = _root;
         _navigation.Header = new TextBlock { Text = "Settings", FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) };
         AddNavigationItem("Appearance", "\uE790");
+        AddNavigationItem("Interface", "\uE771");
         AddNavigationItem("Colors", "\uE2B1");
         AddNavigationItem("Font", "\uE8D2");
         AddNavigationItem("Sidebar", "\uE700");
@@ -70,6 +72,7 @@ public sealed class SettingsWindow : Window
         _navigation.Content = tag switch
         {
             "Appearance" => BuildAppearancePage(),
+            "Interface" => BuildInterfacePage(),
             "Colors" => BuildColorsPage(),
             "Font" => BuildFontPage(),
             "Sidebar" => BuildSidebarPage(),
@@ -90,6 +93,69 @@ public sealed class SettingsWindow : Window
         var toolbar = Combo(Enum.GetValues<ToolbarVisibilityMode>(), _working.ToolbarVisibility);
         toolbar.SelectionChanged += async (_, _) => { if (toolbar.SelectedItem is ToolbarVisibilityMode value) { _working = _working with { ToolbarVisibility = value }; await SaveAsync(); } };
         panel.Children.Add(toolbar);
+        return Scroll(panel);
+    }
+
+    private FrameworkElement BuildInterfacePage()
+    {
+        var panel = PagePanel("Interface", "Choose how WinUI 3 sizes native controls. WinKero-owned layout is migrated separately through the design system.");
+        panel.Children.Add(SectionHeader("Control sizing"));
+
+        var options = new[]
+        {
+            new UiDensityOption(UiDensityMode.Legacy, "Original (v0.1.1)", "Preserves WinKero's stabilized v0.1.1 sizing while the standards migration is in progress."),
+            new UiDensityOption(UiDensityMode.Default, "Windows 11 — Default", "Uses the default sizing provided by the Windows App SDK version WinKero currently targets."),
+            new UiDensityOption(UiDensityMode.Compact, "Windows 11 — Compact", "Uses Microsoft's official Compact resources where WinUI 3 defines them; controls without Compact overrides remain on Microsoft defaults.")
+        };
+
+        var selected = options.First(option => option.Mode == _working.UiDensity);
+        var density = new ComboBox
+        {
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemsSource = options,
+            DisplayMemberPath = nameof(UiDensityOption.Label),
+            SelectedItem = selected
+        };
+
+        var description = new TextBlock
+        {
+            Text = selected.Description,
+            Opacity = 0.62,
+            TextWrapping = TextWrapping.Wrap,
+            MaxWidth = 680
+        };
+
+        var save = new Button
+        {
+            Content = "Save",
+            HorizontalAlignment = HorizontalAlignment.Left,
+            IsEnabled = false
+        };
+
+        density.SelectionChanged += (_, _) =>
+        {
+            if (density.SelectedItem is not UiDensityOption option) return;
+            description.Text = option.Description;
+            save.IsEnabled = option.Mode != _working.UiDensity;
+        };
+
+        save.Click += async (_, _) =>
+        {
+            if (density.SelectedItem is not UiDensityOption option || option.Mode == _working.UiDensity) return;
+            _working = _working with { UiDensity = option.Mode };
+            if (await SaveAsync()) save.IsEnabled = false;
+        };
+
+        panel.Children.Add(density);
+        panel.Children.Add(description);
+        panel.Children.Add(save);
+        panel.Children.Add(new TextBlock
+        {
+            Text = "Density changes are applied only after Save. Microsoft-owned values are inherited from the active Windows App SDK; WinKero does not copy those measurements into its own design tokens.",
+            Opacity = 0.62,
+            TextWrapping = TextWrapping.Wrap,
+            MaxWidth = 680
+        });
         return Scroll(panel);
     }
 
@@ -363,25 +429,29 @@ public sealed class SettingsWindow : Window
         await _services.ResetSettingsAsync();
         _working = _services.Settings;
         ApplyTheme();
+        _app.ApplyUiDensity(_working.UiDensity);
         SettingsChanged?.Invoke(this, EventArgs.Empty);
         _navigation.SelectedItem = _navigation.MenuItems[0];
     }
 
-    private async Task SaveAsync(bool rebuildTerminalPage = false)
+    private async Task<bool> SaveAsync(bool rebuildTerminalPage = false)
     {
-        if (_loading) return;
+        if (_loading) return false;
         _loading = true;
         try
         {
             await _services.UpdateSettingsAsync(_working);
             _working = _services.Settings;
             _app.ApplyApplicationTheme(_working.Appearance);
+            _app.ApplyUiDensity(_working.UiDensity);
             SettingsChanged?.Invoke(this, EventArgs.Empty);
             if (rebuildTerminalPage && (_navigation.SelectedItem as NavigationViewItem)?.Tag as string == "Terminal") _navigation.Content = BuildTerminalPage();
+            return true;
         }
         catch (Exception ex)
         {
             await new ContentDialog { XamlRoot = _root.XamlRoot, Title = "Could not save settings", Content = ex.Message, CloseButtonText = "Close" }.ShowAsync();
+            return false;
         }
         finally { _loading = false; }
     }
@@ -421,6 +491,8 @@ public sealed class SettingsWindow : Window
             if (lines.Length > 0) { lines[^1] = lines[^1].TrimEnd('█', '│', '_', ' ') + " " + cursor; _preview.Text = string.Join("\n", lines); }
         }
     }
+
+    private sealed record UiDensityOption(UiDensityMode Mode, string Label, string Description);
 
     private static StackPanel PagePanel(string title, string description)
     {
