@@ -12,6 +12,13 @@ public static class SyntaxHighlighter
     private static readonly Regex Markdown = new("(?<heading>^#{1,6}\\s+.*$)|(?<string>`[^`]+`)|(?<keyword>\\*\\*[^*]+\\*\\*|__[^_]+__)", RegexOptions.Compiled | RegexOptions.Multiline);
     private static readonly Regex Xml = new("(?<comment><!--.*?-->)|(?<tag></?[A-Za-z_:][^>]*?>)|(?<string>\"[^\"]*\"|'[^']*')", RegexOptions.Compiled | RegexOptions.Singleline);
     private static readonly Regex Script = new("(?<comment>#.*$)|(?<string>\"(?:\\\\.|[^\"])*\"|'[^']*')|(?<keyword>\\b(?:function|param|if|else|foreach|for|while|return|throw|try|catch|finally|class|switch|case|do|until|in|then|fi|export|local)\\b)|(?<number>\\b\\d+(?:\\.\\d+)?\\b)", RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.IgnoreCase);
+    // #Highlight Python is intentionally basic, but must not share shell syntax rules.
+    private static readonly Regex Python = new(
+        "(?<comment>#.*$)|" +
+        "(?<string>\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?'''|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*')|" +
+        "(?<keyword>\\b(?:and|as|assert|async|await|break|case|class|continue|def|del|elif|else|except|False|finally|for|from|global|if|import|in|is|lambda|match|None|nonlocal|not|or|pass|raise|return|True|try|while|with|yield)\\b)|" +
+        "(?<number>\\b(?:0[xX][0-9A-Fa-f]+|\\d+(?:\\.\\d+)?)\\b)",
+        RegexOptions.Compiled | RegexOptions.Multiline);
     private static readonly Regex YamlToml = new("(?<comment>#.*$)|(?<property>^[ \\t]*[A-Za-z0-9_.-]+(?=\\s*[:=]))|(?<string>\"(?:\\\\.|[^\"])*\"|'[^']*')|(?<number>\\b\\d+(?:\\.\\d+)?\\b)|(?<keyword>\\b(?:true|false|null)\\b)", RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.IgnoreCase);
 
     public static IReadOnlyList<SyntaxToken> Tokenize(string path, string text, CancellationToken cancellationToken = default)
@@ -29,7 +36,7 @@ public static class SyntaxHighlighter
             ".xaml" or ".xml" or ".html" or ".htm" => Xml,
             ".ps1" or ".psm1" or ".sh" or ".bash" => Script,
             ".yaml" or ".yml" or ".toml" => YamlToml,
-            ".py" => Script,
+            ".py" or ".pyw" => Python,
             _ when file is "dockerfile" => Script,
             _ => null
         };
@@ -60,3 +67,4 @@ public static class SyntaxHighlighter
         return (SyntaxTokenKind.Plain, match.Value);
     }
 }
+

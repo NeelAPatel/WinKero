@@ -5,6 +5,8 @@ using Microsoft.UI.Xaml.Media;
 using Windows.System;
 using Windows.UI;
 using Microsoft.UI.Text;
+using Microsoft.UI.Input;
+using Windows.UI.Core;
 using WinKero.App.Services;
 using WinKero.Core.Editor;
 using WinKero.Core.Files;
@@ -16,7 +18,15 @@ public sealed class CodeEditorControl : UserControl, IDisposable
     private readonly AppServices _services;
     private string _path;
     private readonly Action<string, string> _showError;
-    private readonly RichEditBox _editor = new() { AcceptsReturn = true, IsSpellCheckEnabled = false, IsTextPredictionEnabled = false, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
+    private readonly RichEditBox _editor = new()
+    {
+        AcceptsReturn = true,
+        IsReadOnly = true,
+        IsSpellCheckEnabled = false,
+        IsTextPredictionEnabled = false,
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+        VerticalAlignment = VerticalAlignment.Stretch
+    };
     private readonly InfoBar _externalInfo = new() { IsOpen = false, IsClosable = true };
     private readonly Grid _findBar = new() { Visibility = Visibility.Collapsed, Padding = new Thickness(6), ColumnSpacing = 6 };
     private readonly TextBox _find = new() { PlaceholderText = "Find", MinWidth = 150 };
@@ -28,9 +38,22 @@ public sealed class CodeEditorControl : UserControl, IDisposable
     private string _lineEnding = "\n";
     private bool _disposed;
 
+    // #Viewer Temporary RichEditBox containment until a real code editor replaces it.
+    private const string ViewerFontFamily = "Consolas";
+    private const double MinViewerFontSize = 9;
+    private const double MaxViewerFontSize = 32;
+    private double _viewerFontSize;
+
     public CodeEditorControl(AppServices services, string path, Action<string, string> showError)
     {
-        _services = services; _path = System.IO.Path.GetFullPath(path); _showError = showError;
+        _services = services;
+        _path = System.IO.Path.GetFullPath(path);
+        _showError = showError;
+        _viewerFontSize = Math.Clamp(
+            _services.Settings.FontSize,
+            MinViewerFontSize,
+            MaxViewerFontSize);
+
         BuildUi();
         Loaded += async (_, _) => await LoadAsync();
         // PaneWorkspaceControl owns this control's lifetime. WinUI raises Unloaded during benign
@@ -43,39 +66,251 @@ public sealed class CodeEditorControl : UserControl, IDisposable
 
     public void ApplySettings(WinKero.Core.Models.AppSettings settings)
     {
-        _editor.FontFamily = new FontFamily(settings.FontFamily);
-        _editor.FontSize = settings.FontSize;
-        _editor.FontWeight = settings.FontWeight switch
-        {
-            WinKero.Core.Models.FontWeightChoice.Light => Microsoft.UI.Text.FontWeights.Light,
-            WinKero.Core.Models.FontWeightChoice.Medium => Microsoft.UI.Text.FontWeights.Medium,
-            WinKero.Core.Models.FontWeightChoice.SemiBold => Microsoft.UI.Text.FontWeights.SemiBold,
-            WinKero.Core.Models.FontWeightChoice.Bold => Microsoft.UI.Text.FontWeights.Bold,
-            _ => Microsoft.UI.Text.FontWeights.Normal
-        };
-        _editor.TextWrapping = settings.WrapEditorLines ? TextWrapping.Wrap : TextWrapping.NoWrap;
-        ScrollViewer.SetHorizontalScrollBarVisibility(_editor, settings.WrapEditorLines ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto);
-    }
+        _viewerFontSize = Math.Clamp(
+            settings.FontSize,
+            MinViewerFontSize,
+            MaxViewerFontSize);
 
+        // Temporary viewer deliberately guarantees a known Windows monospace font.
+        _editor.FontFamily = new FontFamily(ViewerFontFamily);
+        _editor.FontSize = _viewerFontSize;
+        _editor.FontWeight = Microsoft.UI.Text.FontWeights.Normal;
+
+        _editor.TextWrapping =
+            settings.WrapEditorLines
+                ? TextWrapping.Wrap
+                : TextWrapping.NoWrap;
+
+        ScrollViewer.SetHorizontalScrollBarVisibility(
+            _editor,
+            settings.WrapEditorLines
+                ? ScrollBarVisibility.Disabled
+                : ScrollBarVisibility.Auto);
+
+        ApplyDocumentFont();
+    }
     private void BuildUi()
     {
-        var root = new Grid(); root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        _externalInfo.Severity = InfoBarSeverity.Warning; root.Children.Add(_externalInfo);
-        _findBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); _findBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); _findBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); _findBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); _findBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        _findBar.Children.Add(_find); Grid.SetColumn(_replace, 1); _findBar.Children.Add(_replace);
-        var next = new Button { Content = "Next", Padding = new Thickness(8, 3, 8, 3) }; next.Click += (_, _) => FindNext(); Grid.SetColumn(next, 2); _findBar.Children.Add(next);
-        var all = new Button { Content = "Replace All", Padding = new Thickness(8, 3, 8, 3) }; all.Click += (_, _) => ReplaceAll(); Grid.SetColumn(all, 3); _findBar.Children.Add(all);
-        var close = new Button { Content = new SymbolIcon(Symbol.Cancel), HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(7, 3, 7, 3) }; close.Click += (_, _) => _findBar.Visibility = Visibility.Collapsed; Grid.SetColumn(close, 4); _findBar.Children.Add(close); Grid.SetRow(_findBar, 1); root.Children.Add(_findBar);
-        ApplySettings(_services.Settings);
-        _editor.TextChanged += Editor_TextChanged; Grid.SetRow(_editor, 2); root.Children.Add(_editor); Content = root;
-        AddShortcut(VirtualKey.S, VirtualKeyModifiers.Control, async () => await SaveAsync());
-        AddShortcut(VirtualKey.F, VirtualKeyModifiers.Control, ShowFind);
-        AddShortcut(VirtualKey.H, VirtualKeyModifiers.Control, ShowReplace);
-    }
+        var root = new Grid();
 
+        root.RowDefinitions.Add(
+            new RowDefinition { Height = GridLength.Auto });
+
+        root.RowDefinitions.Add(
+            new RowDefinition { Height = GridLength.Auto });
+
+        root.RowDefinitions.Add(
+            new RowDefinition
+            {
+                Height = new GridLength(1, GridUnitType.Star)
+            });
+
+        _externalInfo.Severity = InfoBarSeverity.Warning;
+        root.Children.Add(_externalInfo);
+
+        // #Viewer Find only. Replace/editing stays dormant until editor support is intentional.
+        _findBar.ColumnDefinitions.Add(
+            new ColumnDefinition { Width = GridLength.Auto });
+
+        _findBar.ColumnDefinitions.Add(
+            new ColumnDefinition { Width = GridLength.Auto });
+
+        _findBar.ColumnDefinitions.Add(
+            new ColumnDefinition
+            {
+                Width = new GridLength(1, GridUnitType.Star)
+            });
+
+        _findBar.Children.Add(_find);
+
+        var next = new Button
+        {
+            Content = "Next",
+            Padding = new Thickness(8, 3, 8, 3)
+        };
+
+        next.Click += (_, _) => FindNext();
+        Grid.SetColumn(next, 1);
+        _findBar.Children.Add(next);
+
+        var close = new Button
+        {
+            Content = new SymbolIcon(Symbol.Cancel),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Padding = new Thickness(7, 3, 7, 3)
+        };
+
+        close.Click += (_, _) =>
+            _findBar.Visibility = Visibility.Collapsed;
+
+        Grid.SetColumn(close, 2);
+        _findBar.Children.Add(close);
+
+        Grid.SetRow(_findBar, 1);
+        root.Children.Add(_findBar);
+
+        ApplySettings(_services.Settings);
+
+        _editor.TextChanged += Editor_TextChanged;
+        _editor.PointerWheelChanged += Editor_PointerWheelChanged;
+
+        Grid.SetRow(_editor, 2);
+        root.Children.Add(_editor);
+
+        Content = root;
+
+        AddShortcut(
+            VirtualKey.F,
+            VirtualKeyModifiers.Control,
+            ShowFind);
+
+        // Main keyboard + / =
+        AddShortcut(
+            (VirtualKey)0xBB,
+            VirtualKeyModifiers.Control,
+            ZoomIn);
+
+        AddShortcut(
+            (VirtualKey)0xBB,
+            VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift,
+            ZoomIn);
+
+        // Main keyboard -
+        AddShortcut(
+            (VirtualKey)0xBD,
+            VirtualKeyModifiers.Control,
+            ZoomOut);
+
+        // Numpad + / -
+        AddShortcut(
+            VirtualKey.Add,
+            VirtualKeyModifiers.Control,
+            ZoomIn);
+
+        AddShortcut(
+            VirtualKey.Subtract,
+            VirtualKeyModifiers.Control,
+            ZoomOut);
+
+        // Ctrl+0
+        AddShortcut(
+            VirtualKey.Number0,
+            VirtualKeyModifiers.Control,
+            ResetViewerZoom);
+    }
     private void AddShortcut(VirtualKey key, VirtualKeyModifiers modifiers, Action action)
     {
         var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers }; accelerator.Invoked += (_, e) => { action(); e.Handled = true; }; _editor.KeyboardAccelerators.Add(accelerator);
+    }
+
+    private void Editor_PointerWheelChanged(
+        object sender,
+        PointerRoutedEventArgs e)
+    {
+        var controlState =
+            InputKeyboardSource.GetKeyStateForCurrentThread(
+                VirtualKey.Control);
+
+        if ((controlState & CoreVirtualKeyStates.Down) == 0)
+            return;
+
+        var delta =
+            e.GetCurrentPoint(_editor)
+                .Properties
+                .MouseWheelDelta;
+
+        if (delta > 0)
+            ZoomIn();
+        else if (delta < 0)
+            ZoomOut();
+        else
+            return;
+
+        e.Handled = true;
+    }
+
+    private void ZoomIn() =>
+        SetViewerFontSize(_viewerFontSize + 1);
+
+    private void ZoomOut() =>
+        SetViewerFontSize(_viewerFontSize - 1);
+
+    private void ResetViewerZoom() =>
+        SetViewerFontSize(_services.Settings.FontSize);
+
+    private void SetViewerFontSize(double requested)
+    {
+        var next = Math.Clamp(
+            requested,
+            MinViewerFontSize,
+            MaxViewerFontSize);
+
+        if (Math.Abs(next - _viewerFontSize) < 0.01)
+            return;
+
+        _viewerFontSize = next;
+        _editor.FontSize = next;
+
+        ApplyDocumentFont();
+    }
+
+    private void ApplyDocumentFont()
+    {
+        try
+        {
+            MutateDocument(() =>
+            {
+                var textLength =
+                    _buffer?.Text.Length ?? 0;
+
+                var whole = _editor.Document.GetRange(
+                    0,
+                    Math.Max(0, textLength));
+
+                var format = whole.CharacterFormat;
+
+                // RichEdit document formatting can override the control-level font.
+                format.Name = ViewerFontFamily;
+
+                // RichEdit format size is points; WinUI FontSize is DIPs.
+                format.Size =
+                    (float)(_viewerFontSize * 72.0 / 96.0);
+
+                // Source files must never retain rich-text styling.
+                format.Bold = FormatEffect.Off;
+                format.Italic = FormatEffect.Off;
+                format.Underline = UnderlineType.None;
+            });
+        }
+        catch
+        {
+            // Viewer formatting must never prevent a file from opening.
+        }
+    }
+
+    // #Viewer RichEditBox blocks Document mutations while read-only.
+    // WinKero temporarily unlocks it only for controlled programmatic changes.
+    private void MutateDocument(Action mutation)
+    {
+        var wasReadOnly = _editor.IsReadOnly;
+        var wasUpdating = _updatingDocument;
+
+        _updatingDocument = true;
+
+        try
+        {
+            if (wasReadOnly)
+                _editor.IsReadOnly = false;
+
+            mutation();
+        }
+        finally
+        {
+            if (wasReadOnly)
+                _editor.IsReadOnly = true;
+
+            _updatingDocument = wasUpdating;
+        }
     }
 
     private async Task LoadAsync()
@@ -188,23 +423,45 @@ public sealed class CodeEditorControl : UserControl, IDisposable
         try
         {
             await Task.Delay(90, token); var tokens = await Task.Run(() => SyntaxHighlighter.Tokenize(path, text, token), token); if (token.IsCancellationRequested || _disposed) return;
-            _updatingDocument = true;
-            try
+            MutateDocument(() =>
             {
-                var whole = _editor.Document.GetRange(0, Math.Max(0, text.Length)); whole.CharacterFormat.ForegroundColor = DefaultTextColor();
+                var whole = _editor.Document.GetRange(
+                    0,
+                    Math.Max(0, text.Length));
+
+                whole.CharacterFormat.ForegroundColor =
+                    DefaultTextColor();
+
                 foreach (var syntax in tokens)
                 {
-                    if (syntax.Start < 0 || syntax.Start + syntax.Length > text.Length) continue; var range = _editor.Document.GetRange(syntax.Start, syntax.Start + syntax.Length); range.CharacterFormat.ForegroundColor = TokenColor(syntax.Kind);
+                    if (syntax.Start < 0 ||
+                        syntax.Start + syntax.Length > text.Length)
+                    {
+                        continue;
+                    }
+
+                    var range = _editor.Document.GetRange(
+                        syntax.Start,
+                        syntax.Start + syntax.Length);
+
+                    range.CharacterFormat.ForegroundColor =
+                        TokenColor(syntax.Kind);
                 }
-            }
-            finally { _updatingDocument = false; }
+            });
         }
         catch (OperationCanceledException) { }
     }
 
     private void SetDocumentText(string text)
     {
-        _updatingDocument = true; try { _editor.Document.SetText(TextSetOptions.None, text); } finally { _updatingDocument = false; }
+        MutateDocument(() =>
+        {
+            _editor.Document.SetText(
+                TextSetOptions.None,
+                text);
+
+            ApplyDocumentFont();
+        });
     }
 
     private string GetDocumentText()
@@ -229,3 +486,5 @@ internal static class DispatcherQueueExtensions
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); queue.TryEnqueue(async () => { try { await action(); completion.SetResult(); } catch (Exception ex) { completion.SetException(ex); } }); return completion.Task;
     }
 }
+
+
