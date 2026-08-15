@@ -32,23 +32,61 @@ public sealed class AppServices
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
+        WinKero.App.StartupTrace.Mark("InitializeAsync ENTER");
+
+        WinKero.App.StartupTrace.Mark("Create data directories START");
         Directory.CreateDirectory(DataRoot);
         Directory.CreateDirectory(HistoryRoot);
         Directory.CreateDirectory(LaunchRoot);
         Directory.CreateDirectory(LogRoot);
+        WinKero.App.StartupTrace.Mark("Create data directories END");
+
+        WinKero.App.StartupTrace.Mark("CleanupStaleLaunchDescriptors START");
         CleanupStaleLaunchDescriptors();
-        _settingsStore = new(Path.Combine(DataRoot, "settings.json"), AppSettings.CreateDefault, SettingsService.MigrateAndValidate);
-        _stateStore = new(Path.Combine(DataRoot, "state.json"), () => new AppState(), StatePersistenceService.MigrateAndValidate);
+        WinKero.App.StartupTrace.Mark("CleanupStaleLaunchDescriptors END");
+
+        WinKero.App.StartupTrace.Mark("Create settings/state stores START");
+        _settingsStore = new(
+            Path.Combine(DataRoot, "settings.json"),
+            AppSettings.CreateDefault,
+            SettingsService.MigrateAndValidate);
+
+        _stateStore = new(
+            Path.Combine(DataRoot, "state.json"),
+            () => new AppState(),
+            StatePersistenceService.MigrateAndValidate);
+        WinKero.App.StartupTrace.Mark("Create settings/state stores END");
+
+        WinKero.App.StartupTrace.Mark("settings.json LoadAsync START");
         Settings = await _settingsStore.LoadAsync(cancellationToken);
-        TerminalHistoryFileStore.PruneDirectory(HistoryRoot, Settings.MaxHistoryBytesGlobal);
+        WinKero.App.StartupTrace.Mark("settings.json LoadAsync END");
+
+        WinKero.App.StartupTrace.Mark("TerminalHistoryFileStore.PruneDirectory START");
+        TerminalHistoryFileStore.PruneDirectory(
+            HistoryRoot,
+            Settings.MaxHistoryBytesGlobal);
+        WinKero.App.StartupTrace.Mark("TerminalHistoryFileStore.PruneDirectory END");
+
+        WinKero.App.StartupTrace.Mark("state.json LoadAsync START");
         State = await _stateStore.LoadAsync(cancellationToken);
+        WinKero.App.StartupTrace.Mark("state.json LoadAsync END");
+
+        WinKero.App.StartupTrace.Mark("RefreshShellProfilesAsync START");
         await RefreshShellProfilesAsync(cancellationToken);
+        WinKero.App.StartupTrace.Mark("RefreshShellProfilesAsync END");
+
+        WinKero.App.StartupTrace.Mark("InitializeAsync EXIT");
     }
 
     public async Task RefreshShellProfilesAsync(CancellationToken cancellationToken = default)
     {
+        WinKero.App.StartupTrace.Mark("ShellDiscovery.DiscoverAsync START");
         var detected = await ShellDiscovery.DiscoverAsync(cancellationToken);
+        WinKero.App.StartupTrace.Mark("ShellDiscovery.DiscoverAsync END");
+
+        WinKero.App.StartupTrace.Mark("ShellProfileService.ResolveEffectiveProfiles START");
         ShellProfiles = ShellProfileService.ResolveEffectiveProfiles(detected, Settings);
+        WinKero.App.StartupTrace.Mark("ShellProfileService.ResolveEffectiveProfiles END");
     }
 
     public async Task UpdateSettingsAsync(AppSettings settings, CancellationToken cancellationToken = default)
@@ -148,3 +186,5 @@ public sealed class AppServices
         }
     }
 }
+
+

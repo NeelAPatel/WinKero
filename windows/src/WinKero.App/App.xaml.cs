@@ -12,23 +12,60 @@ public partial class App : Application
 
     public App()
     {
+        StartupTrace.Mark("App ctor START");
+
+        StartupTrace.Mark("App.InitializeComponent START");
         InitializeComponent();
+        StartupTrace.Mark("App.InitializeComponent END");
+
         UnhandledException += (_, args) => Services.LogError("UnhandledException", args.Exception);
+
+        StartupTrace.Mark("App ctor END");
     }
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
+        StartupTrace.Mark("OnLaunched START");
+
         try
         {
-
+            StartupTrace.Mark("Services.InitializeAsync START");
             await Services.InitializeAsync();
-            var states = Services.State.Windows.Count == 0 ? [new WindowState()] : Services.State.Windows;
-            foreach (var state in states) CreateWindow(state, activate: false);
-            foreach (var window in _windows) window.Activate();
+            StartupTrace.Mark("Services.InitializeAsync END");
+
+            var states = Services.State.Windows.Count == 0
+                ? [new WindowState()]
+                : Services.State.Windows;
+
+            StartupTrace.Mark("Create restored windows START");
+
+            foreach (var state in states)
+            {
+                StartupTrace.Mark($"CreateWindow START state={state.Id}");
+                CreateWindow(state, activate: false);
+                StartupTrace.Mark($"CreateWindow END state={state.Id}");
+            }
+
+            StartupTrace.Mark("Create restored windows END");
+            StartupTrace.Mark("Activate windows START");
+
+            foreach (var window in _windows)
+            {
+                StartupTrace.Mark("Window.Activate START");
+                window.Activate();
+                StartupTrace.Mark("Window.Activate RETURNED");
+            }
+
+            StartupTrace.Mark("Activate windows END");
+            StartupTrace.Mark("OnLaunched END");
         }
         catch (Exception ex)
         {
+            StartupTrace.Mark(
+                $"OnLaunched EXCEPTION {ex.GetType().Name}: {ex.Message}");
+
             Services.LogError("Startup", ex);
+
             var emergency = CreateWindow(new WindowState(), activate: true);
             emergency.ShowStartupError(ex);
         }
@@ -36,11 +73,32 @@ public partial class App : Application
 
     public MainWindow CreateWindow(WindowState state, bool activate = true)
     {
+        StartupTrace.Mark($"MainWindow ctor START state={state.Id}");
         var window = new MainWindow(this, Services, state);
+        StartupTrace.Mark($"MainWindow ctor END state={state.Id}");
+
         _windows.Add(window);
+
         window.Closed += (_, _) => _windows.Remove(window);
         window.StateChanged += (_, _) => _ = PersistWindowStatesAsync();
-        if (activate) window.Activate();
+
+        if (window.Content is FrameworkElement root)
+        {
+            root.Loaded += (_, _) =>
+                StartupTrace.Mark($"MainWindow Loaded state={state.Id}");
+        }
+
+        window.Activated += (_, args) =>
+            StartupTrace.Mark(
+                $"MainWindow Activated state={state.Id} activation={args.WindowActivationState}");
+
+        if (activate)
+        {
+            StartupTrace.Mark($"CreateWindow immediate Activate START state={state.Id}");
+            window.Activate();
+            StartupTrace.Mark($"CreateWindow immediate Activate RETURNED state={state.Id}");
+        }
+
         return window;
     }
 
@@ -64,3 +122,6 @@ public partial class App : Application
         foreach (var window in _windows) window.ApplyAppearanceTheme(mode);
     }
 }
+
+
+
