@@ -25,6 +25,8 @@ There is no WinKero "imitate Compact" mode. If WinKero later needs a shell-speci
 - [legacy-v0.1.1-ui-metrics.md](legacy-v0.1.1-ui-metrics.md) — frozen compatibility baseline.
 - `legacy-v0.1.1-hardcoded-ui-literals.txt` — generated literal-level snapshot from the stabilized source before migration.
 - [ui-audit.md](ui-audit.md) — running standards audit and migration status.
+- [native-winui-reference.md](native-winui-reference.md) — normative Microsoft/WinUI references and the native-control decision rules.
+- [checkpoint-2-native-composition.md](checkpoint-2-native-composition.md) — Checkpoint 2 acceptance/QA table.
 
 ## Branch scope
 

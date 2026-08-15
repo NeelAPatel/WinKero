@@ -142,6 +142,8 @@ public partial class App : Application
 
             UiDensityController.Apply(root, mode);
         }
+
+        foreach (var window in _windows) window.ApplyUiDensityMode(mode);
     }
 
     private void PruneUiDensityRoots()

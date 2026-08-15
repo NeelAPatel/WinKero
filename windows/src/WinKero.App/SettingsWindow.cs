@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Windows.Storage.Pickers;
+using WinKero.App.DesignSystem;
 using WinKero.App.Services;
 using WinKero.Core.Models;
 using WinKero.Core.Services;
@@ -40,7 +41,7 @@ public sealed class SettingsWindow : Window
     {
         _root.Children.Add(_navigation);
         Content = _root;
-        _navigation.Header = new TextBlock { Text = "Settings", FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) };
+        _navigation.Header = new TextBlock { Text = "Settings", Style = WinKeroUi.Style("TitleTextBlockStyle"), Margin = new Thickness(0, 0, 0, WinKeroUi.SpaceS) };
         AddNavigationItem("Appearance", "\uE790");
         AddNavigationItem("Interface", "\uE771");
         AddNavigationItem("Colors", "\uE2B1");
@@ -212,11 +213,30 @@ public sealed class SettingsWindow : Window
 
     private FrameworkElement BuildSidebarPage()
     {
-        var panel = PagePanel("Sidebar", "Adjust the compact project, Files, Git, and Info text density.");
-        panel.Children.Add(SectionHeader("Sidebar font size"));
-        var size = new NumberBox { Value = _working.SidebarFontSize, Minimum = 9, Maximum = 18, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Inline, SmallChange = 1 };
+        var panel = PagePanel("Sidebar", "Windows 11 Default and Compact use the native WinUI typography ramp. The numeric sidebar override remains available only for the Original (v0.1.1) compatibility profile.");
+        panel.Children.Add(SectionHeader("Legacy sidebar font size"));
+        var size = new NumberBox
+        {
+            Value = _working.SidebarFontSize,
+            Minimum = 9,
+            Maximum = 18,
+            SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Inline,
+            SmallChange = 1,
+            IsEnabled = _working.UiDensity == UiDensityMode.Legacy
+        };
         size.ValueChanged += async (_, e) => { if (!double.IsNaN(e.NewValue)) { _working = _working with { SidebarFontSize = e.NewValue }; await SaveAsync(); } };
         panel.Children.Add(size);
+        var note = new TextBlock
+        {
+            Text = _working.UiDensity == UiDensityMode.Legacy
+                ? "Original uses this value to preserve the pre-design-system sidebar sizing controls."
+                : "Default/Compact intentionally ignore this override so Microsoft typography resources remain authoritative.",
+            Style = WinKeroUi.Style("CaptionTextBlockStyle"),
+            Opacity = 0.7,
+            TextWrapping = TextWrapping.Wrap,
+            MaxWidth = 680
+        };
+        panel.Children.Add(note);
         return Scroll(panel);
     }
 
@@ -265,22 +285,24 @@ public sealed class SettingsWindow : Window
         var profiles = _services.ShellProfiles.AllProfiles.ToArray();
         foreach (var (profile, index) in profiles.Select((p, i) => (p, i)))
         {
-            var row = new Grid { ColumnSpacing = 8, Padding = new Thickness(8, 6, 8, 6), CornerRadius = new CornerRadius(6), Background = (Brush)Application.Current.Resources["WinKeroPaneBrush"] };
+            var row = new Grid { ColumnSpacing = WinKeroUi.SpaceS, Padding = new Thickness(WinKeroUi.SpaceS), CornerRadius = new CornerRadius(4), Background = (Brush)Application.Current.Resources["WinKeroPaneBrush"] };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var text = new StackPanel { Spacing = 1 };
             text.Children.Add(new TextBlock { Text = profile.DisplayName, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-            text.Children.Add(new TextBlock { Text = profile.IsAvailable ? $"{profile.Source} · {profile.ExecutablePath}" : $"Unavailable · {profile.ExecutablePath}", Opacity = 0.62, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
+            text.Children.Add(new TextBlock { Text = profile.IsAvailable ? $"{profile.Source} · {profile.ExecutablePath}" : $"Unavailable · {profile.ExecutablePath}", Opacity = 0.62, Style = WinKeroUi.Style("CaptionTextBlockStyle"), TextTrimming = TextTrimming.CharacterEllipsis });
             row.Children.Add(text);
             var visible = new ToggleSwitch { IsOn = profile.ShowInProfileMenu, OffContent = "Hidden", OnContent = "Shown", Tag = profile };
             visible.Toggled += async (_, _) => await UpdateProfilePreferenceAsync(profile, visible.IsOn, profile.SortOrder);
             Grid.SetColumn(visible, 1); row.Children.Add(visible);
-            var up = new Button { Content = "↑", IsEnabled = index > 0, MinWidth = 32, Tag = profile };
+            var up = new Button { Content = "↑", IsEnabled = index > 0, Tag = profile };
+            WinKeroUi.ConfigureIconButton(up, "Move profile up", _working, 32, 0, new Thickness(0));
             up.Click += async (_, _) => await MoveProfileAsync(profile, -1);
             Grid.SetColumn(up, 2); row.Children.Add(up);
-            var more = new DropDownButton { Content = "•••", MinWidth = 38 };
+            var more = new DropDownButton { Content = new SymbolIcon(Symbol.More) };
+            WinKeroUi.ConfigureDropDownButton(more, _working, 38, 0, new Thickness(0));
             var menu = new MenuFlyout();
             var makeDefault = new MenuFlyoutItem { Text = "Set as Default", IsEnabled = profile.IsAvailable && profile.Id != _working.DefaultShellProfileId };
             makeDefault.Click += async (_, _) => { _working = _working with { DefaultShellProfileId = profile.Id }; await SaveAsync(rebuildTerminalPage: true); };
@@ -469,7 +491,7 @@ public sealed class SettingsWindow : Window
         _preview.TextWrapping = TextWrapping.NoWrap;
         _preview.Margin = new Thickness(16);
         UpdatePreview();
-        return new Border { Margin = new Thickness(0, 14, 0, 0), CornerRadius = new CornerRadius(7), BorderThickness = new Thickness(1), BorderBrush = (Brush)Application.Current.Resources["WinKeroBorderBrush"], Background = (Brush)Application.Current.Resources["WinKeroTerminalBrush"], Child = _preview };
+        return new Border { Margin = new Thickness(0, WinKeroUi.SpaceL, 0, 0), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), BorderBrush = (Brush)Application.Current.Resources["WinKeroBorderBrush"], Background = (Brush)Application.Current.Resources["WinKeroTerminalBrush"], Child = _preview };
     }
 
     private void UpdatePreview()
@@ -496,13 +518,14 @@ public sealed class SettingsWindow : Window
 
     private static StackPanel PagePanel(string title, string description)
     {
-        var panel = new StackPanel { Spacing = 10, Padding = new Thickness(24, 8, 28, 28), MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
-        panel.Children.Add(new TextBlock { Text = title, FontSize = 24, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        panel.Children.Add(new TextBlock { Text = description, Opacity = 0.62, TextWrapping = TextWrapping.Wrap });
+        var panel = new StackPanel { Spacing = WinKeroUi.SpaceM, Padding = new Thickness(WinKeroUi.SpaceXl, WinKeroUi.SpaceS, WinKeroUi.SpaceXl, WinKeroUi.SpaceXl), MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
+        panel.Children.Add(new TextBlock { Text = title, Style = WinKeroUi.Style("TitleTextBlockStyle") });
+        panel.Children.Add(new TextBlock { Text = description, Style = WinKeroUi.Style("BodyTextBlockStyle"), Opacity = 0.72, TextWrapping = TextWrapping.Wrap });
         return panel;
     }
 
-    private static TextBlock SectionHeader(string text) => new() { Text = text, FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 0) };
+    private static TextBlock SectionHeader(string text)
+        => new() { Text = text, Style = WinKeroUi.Style("BodyStrongTextBlockStyle"), Margin = new Thickness(0, WinKeroUi.SpaceL, 0, 0) };
     private static ScrollViewer Scroll(UIElement content) => new() { Content = content, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
 
     private static ComboBox Combo<T>(IEnumerable<T> values, T selected)

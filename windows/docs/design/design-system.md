@@ -107,3 +107,10 @@ If WinUI already owns the correct behavior, the preferred migration is to remove
 - `UiDensityController` adds Microsoft's `Compact.xaml` only for Compact, or `LegacyV011.xaml` only for Legacy. Default adds neither profile override.
 
 Framework-owned styles are inherited rather than copied. System-control bridge styles use Microsoft public default-style keys where required (for example `DefaultButtonStyle`); WinUI controls such as `SplitButton` rely on the default style supplied by control metadata and intentionally omit `BasedOn`. Typography uses Microsoft styles such as `CaptionTextBlockStyle`, `BodyTextBlockStyle`, and `BodyStrongTextBlockStyle`.
+## Native composition rules (Checkpoint 2)
+
+Default/Compact UI follows a native-control-first decision tree: if WinUI provides the interaction, use that control and inherit its template, internal geometry, states, focus behavior, and animations. Product layout between controls uses the 4/8/12/16/24/36/48 epx composition scale documented in `native-winui-reference.md`.
+
+Raw UI `FontSize` values are not the standard-mode typography system. Use Microsoft type-ramp resources (`CaptionTextBlockStyle`, `BodyTextBlockStyle`, `BodyStrongTextBlockStyle`, and larger roles where appropriate). Terminal/editor font settings remain content-owned and separate.
+
+A centralized number is not automatically valid. Framework-owned measurements should be deleted, not renamed into WinKero tokens. WinKero tokens exist only for product-owned layout or compatibility values.

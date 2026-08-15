@@ -18,7 +18,12 @@ try {
         'tests/WinKero.Core.Tests/WinKero.Core.Tests.csproj','tests/WinKero.IntegrationTests/WinKero.IntegrationTests.csproj',
         'tests/WinKero.SmokeTests/WinKero.SmokeTests.csproj',
         'src/WinKero.App/DesignSystem/WinKeroDesignSystem.xaml',
-        'src/WinKero.App/DesignSystem/LegacyV011.xaml'
+        'src/WinKero.App/DesignSystem/LegacyV011.xaml',
+        'src/WinKero.App/DesignSystem/WinKeroUi.cs',
+        'src/WinKero.App/Panels/RightPanelHostPage.xaml',
+        'src/WinKero.App/Panels/RightPanelHostPage.xaml.cs',
+        'docs/design/native-winui-reference.md',
+        'docs/design/checkpoint-2-native-composition.md'
     ) | ForEach-Object { Require-File $_ }
 
     [xml]$packages = Get-Content Directory.Packages.props -Raw
@@ -69,6 +74,69 @@ try {
         $errors.Add('SplitButton styles must not use the non-public SplitButtonStyle resource key; WinUI SplitButton receives its default style from control metadata.')
     }
 
+    $standardIconStyle = [regex]::Match($designSystemXaml, '<Style x:Key="WinKeroShellIconButtonStyle"[\s\S]*?</Style>|<Style x:Key="WinKeroShellIconButtonStyle"[\s\S]*?/>').Value
+    if ($standardIconStyle -match 'MinWidth|MinHeight|Padding') {
+        $errors.Add('Default/Compact shell icon buttons must use native WinUI dimensions; dimensional overrides belong only in Legacy.')
+    }
+
+    $mainWindowCs = Get-Content 'src/WinKero.App/MainWindow.xaml.cs' -Raw
+    $paneWorkspaceCs = Get-Content 'src/WinKero.App/Controls/PaneWorkspaceControl.cs' -Raw
+    $infoPanelCs = Get-Content 'src/WinKero.App/Panels/InfoPanel.cs' -Raw
+    $filesPanelCs = Get-Content 'src/WinKero.App/Panels/FilesPanel.cs' -Raw
+    $gitPanelCs = Get-Content 'src/WinKero.App/Panels/GitPanel.cs' -Raw
+
+    if ($mainWindowXaml -notmatch '<TitleBar x:Name="NativeTitleBar"') {
+        $errors.Add('Default/Compact main shell must use the native WinUI TitleBar control.')
+    }
+    if ($mainWindowXaml -notmatch '<Frame x:Name="RightPanelFrame"') {
+        $errors.Add('Right sidebar SelectorBar must host content through a Frame.')
+    }
+    if ($mainWindowXaml -match 'WinKeroShellSessionStripHeight|WinKeroShellStatusStripHeight') {
+        $errors.Add('Standard shell must not restore fixed session/status row heights.')
+    }
+    if ($mainWindowXaml -notmatch '<TabView.TabStripFooter>') {
+        $errors.Add('New-session SplitButton must be composed through TabView.TabStripFooter.')
+    }
+    if ($mainWindowCs -notmatch 'SlideNavigationTransitionInfo' -or $mainWindowCs -notmatch 'SlideNavigationTransitionEffect.FromRight' -or $mainWindowCs -notmatch 'SlideNavigationTransitionEffect.FromLeft') {
+        $errors.Add('SelectorBar navigation must use directional SlideNavigationTransitionInfo transitions.')
+    }
+    if ([regex]::IsMatch($paneWorkspaceCs, 'new DropDownButton \{[^\r\n]*MinWidth = 28') -or [regex]::IsMatch($paneWorkspaceCs, 'new DropDownButton \{[^\r\n]*MinHeight = 26')) {
+        $errors.Add('Pane header DropDownButtons still embed legacy dimensions directly in standard-mode construction.')
+    }
+    if ([regex]::IsMatch($infoPanelCs, 'new DropDownButton \{[^\r\n]*MinWidth = 25') -or $infoPanelCs -match 'FontSize = (9|10|11)') {
+        $errors.Add('Info panel still contains standard-mode micro typography or tiny DropDownButton dimensions.')
+    }
+    if ([regex]::IsMatch($gitPanelCs, 'new Button \{[^\r\n]*MinWidth = 28') -or $gitPanelCs -match 'FontSize = (9|10|11)') {
+        $errors.Add('Git panel still contains direct tiny button dimensions or micro typography.')
+    }
+    if ([regex]::IsMatch($filesPanelCs, 'new Button \{[^\r\n]*MinWidth = 28') -or $filesPanelCs -match 'FontSize = 11') {
+        $errors.Add('Files panel still contains direct tiny toolbar dimensions or raw filename typography.')
+    }
+
+    $mainWindowCs = Get-Content 'src/WinKero.App/MainWindow.xaml.cs' -Raw
+
+    if ($mainWindowCs -match 'RightPanelFrameContent|InfoRightPanelPage|FilesRightPanelPage|GitRightPanelPage') {
+        $errors.Add('Right-panel Frame navigation must not pass live FrameworkElement wrappers through the WinRT navigation parameter.')
+    }
+
+    if ($mainWindowCs -notmatch '_rightPanelNavigationReady' -or
+        $mainWindowCs -notmatch 'typeof\(RightPanelHostPage\)' -or
+        $mainWindowCs -notmatch 'RightPanelNavigationRegistry\.Register') {
+        $errors.Add('Right-panel Frame navigation must be deferred until Loaded and use the XAML-backed RightPanelHostPage token registry.')
+    }
+
+    if ($mainWindowCs -notmatch 'SlideNavigationTransitionEffect\.FromRight' -or
+        $mainWindowCs -notmatch 'SlideNavigationTransitionEffect\.FromLeft') {
+        $errors.Add('SelectorBar navigation must preserve directional slide transitions.')
+    }
+
+    $rightPanelHostPage = Get-Content 'src/WinKero.App/Panels/RightPanelHostPage.xaml.cs' -Raw
+
+    if ($rightPanelHostPage -notmatch 'InitializeComponent\(\)' -or
+        $rightPanelHostPage -notmatch 'RightPanelNavigationRegistry' -or
+        $rightPanelHostPage -notmatch 'ConcurrentDictionary<string, FrameworkElement>') {
+        $errors.Add('RightPanelHostPage must remain XAML-backed and pass only a registry token through Frame.Navigate.')
+    }
     $solutionText = Get-Content WinKero.slnx -Raw
     [regex]::Matches($solutionText, 'Project Path="([^"]+)"') | ForEach-Object {
         $path = $_.Groups[1].Value

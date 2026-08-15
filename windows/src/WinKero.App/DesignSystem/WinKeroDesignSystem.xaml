@@ -3,37 +3,65 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Microsoft.UI.Xaml.Controls">
 
+    <!-- Fluent/WinUI reference spacing scale. Product composition uses multiples of 4. -->
+    <x:Double x:Key="WinKeroSpaceXs">4</x:Double>
+    <x:Double x:Key="WinKeroSpaceS">8</x:Double>
+    <x:Double x:Key="WinKeroSpaceM">12</x:Double>
+    <x:Double x:Key="WinKeroSpaceL">16</x:Double>
+    <x:Double x:Key="WinKeroSpaceXl">24</x:Double>
+    <x:Double x:Key="WinKeroPageGutter">36</x:Double>
+    <x:Double x:Key="WinKeroSectionWithTitleSpacing">48</x:Double>
+
+    <!-- Semantic composition values derived from that scale. -->
+    <Thickness x:Key="WinKeroBottomSpaceS">0,0,0,8</Thickness>
+    <Thickness x:Key="WinKeroTopSpaceS">0,8,0,0</Thickness>
+    <Thickness x:Key="WinKeroRightSpaceXs">0,0,4,0</Thickness>
+    <Thickness x:Key="WinKeroRightSpaceS">0,0,8,0</Thickness>
+    <Thickness x:Key="WinKeroInsetSpaceS">8</Thickness>
+    <Thickness x:Key="WinKeroProjectItemPadding">8,4</Thickness>
+    <x:Double x:Key="WinKeroProjectItemMinWidth">120</x:Double>
+    <Thickness x:Key="WinKeroPaneDropHintMargin">8</Thickness>
+    <Thickness x:Key="WinKeroGlobalInfoBarMargin">24</Thickness>
+    <x:Double x:Key="WinKeroGlobalInfoBarMaxWidth">700</x:Double>
+
     <!-- WinKero-owned application shell/product geometry. -->
-    <GridLength x:Key="WinKeroShellTitleBarHeight">40</GridLength>
-    <GridLength x:Key="WinKeroShellSessionStripHeight">38</GridLength>
-    <GridLength x:Key="WinKeroShellStatusStripHeight">32</GridLength>
     <GridLength x:Key="WinKeroShellLeftSidebarInitialWidth">200</GridLength>
     <GridLength x:Key="WinKeroShellRightSidebarInitialWidth">340</GridLength>
     <GridLength x:Key="WinKeroShellSplitterWidth">4</GridLength>
     <x:Double x:Key="WinKeroShellWorkspaceMinWidth">360</x:Double>
-
-    <Thickness x:Key="WinKeroShellTitleBarPadding">8,0,148,0</Thickness>
     <Thickness x:Key="WinKeroShellSidebarPadding">8</Thickness>
-    <Thickness x:Key="WinKeroShellStatusPadding">9,0</Thickness>
-    <Thickness x:Key="WinKeroShellSessionActionsMargin">0,0,2,0</Thickness>
+    <Thickness x:Key="WinKeroShellStatusPadding">8,0</Thickness>
     <x:Double x:Key="WinKeroShellProjectPathMaxWidth">440</x:Double>
 
-    <!-- Default profile: inherit Microsoft control templates and metrics. -->
+    <!-- Legacy-only structure uses these values when Original (v0.1.1) is active. -->
+    <x:Double x:Key="WinKeroShellLegacyTitleBarHeight">40</x:Double>
+    <Thickness x:Key="WinKeroShellLegacyTitleBarPadding">8,0,148,0</Thickness>
+
+    <!-- Content-driven rows in Default/Compact. Legacy overrides the minimums below. -->
+    <x:Double x:Key="WinKeroShellSessionStripMinHeight">0</x:Double>
+    <x:Double x:Key="WinKeroShellStatusStripMinHeight">0</x:Double>
+    <Thickness x:Key="WinKeroShellSessionActionsMargin">4,0,4,0</Thickness>
+
+    <!-- Native command surfaces. WinUI owns dimensions, template/states, padding, and focus visuals. -->
     <Style x:Key="WinKeroShellIconButtonStyle"
            TargetType="Button"
-           BasedOn="{StaticResource DefaultButtonStyle}" />
+           BasedOn="{StaticResource SubtleButtonStyle}" />
+
+    <Style x:Key="WinKeroShellTextCommandButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource SubtleButtonStyle}" />
+
     <Style x:Key="WinKeroShellNewSessionSplitButtonStyle"
            TargetType="controls:SplitButton" />
+
     <Style x:Key="WinKeroShellStatusButtonStyle"
            TargetType="Button"
-           BasedOn="{StaticResource DefaultButtonStyle}" />
+           BasedOn="{StaticResource SubtleButtonStyle}" />
 
     <!-- Microsoft typography styles are authoritative in Default/Compact. -->
     <Style x:Key="WinKeroSidebarHeaderTextStyle"
            TargetType="TextBlock"
-           BasedOn="{StaticResource BodyStrongTextBlockStyle}">
-        <Setter Property="Opacity" Value="0.86" />
-    </Style>
+           BasedOn="{StaticResource BodyStrongTextBlockStyle}" />
     <Style x:Key="WinKeroQuietCaptionTextStyle"
            TargetType="TextBlock"
            BasedOn="{StaticResource CaptionTextBlockStyle}">
@@ -46,7 +74,7 @@
            TargetType="TextBlock"
            BasedOn="{StaticResource CaptionTextBlockStyle}" />
 
-    <!-- SelectorBar owns its internal padding. WinKero does not constrain it in Default/Compact. -->
+    <!-- SelectorBar owns its internal geometry. -->
     <GridLength x:Key="WinKeroRightSelectorRowHeight">Auto</GridLength>
     <Thickness x:Key="WinKeroRightSelectorMargin">0</Thickness>
 </ResourceDictionary>

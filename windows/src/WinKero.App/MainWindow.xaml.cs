@@ -6,11 +6,13 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.Graphics;
 using Windows.System;
 using WinKero.App.Controls;
+using WinKero.App.DesignSystem;
 using WinKero.App.Dialogs;
 using WinKero.App.Panels;
 using WinKero.App.Services;
@@ -32,7 +34,9 @@ public sealed partial class MainWindow : Window
     private readonly MruService<Guid> _sessionMru = new();
     private PaneWorkspaceControl? _paneControl;
     private readonly Dictionary<Guid, PaneWorkspaceControl> _sessionWorkspaces = [];
-    private FrameworkElement? _activeRightPanel;
+    private readonly Dictionary<RightPanelKind, RightPanelCacheEntry> _rightPanelCache = [];
+    private int _previousRightPanelIndex = -1;
+    private bool _rightPanelNavigationReady;
     private Point _resizeStart;
     private double _resizeWidth;
     private bool _resizingLeft;
@@ -43,6 +47,8 @@ public sealed partial class MainWindow : Window
     private bool _allowWindowClose;
     private bool _windowClosePromptActive;
     private const string SessionDragFormat = "application/x-winkero-session";
+
+    private sealed record RightPanelCacheEntry(string Signature, FrameworkElement Panel);
 
     public event EventHandler? StateChanged;
 
@@ -57,14 +63,19 @@ public sealed partial class MainWindow : Window
         ApplyAppearanceTheme(_services.Settings.Appearance);
         Title = "WinKero";
         ExtendsContentIntoTitleBar = true;
-        SetTitleBar(TitleDragRegion);
+        ApplyUiDensityMode(_services.Settings.UiDensity);
         TryApplyBackdrop();
         RestoreWindowPlacement();
         ProjectList.ItemsSource = _projectItems;
         ApplySettingsToChrome();
         WireCommands();
+        MainRoot.Loaded += MainRoot_Loaded;
         AppWindow.Closing += AppWindow_Closing;
-        Closed += (_, _) => DisposeAllSessionWorkspaces();
+        Closed += (_, _) =>
+        {
+            ResetRightPanelCache();
+            DisposeAllSessionWorkspaces();
+        };
         RestoreSidebarState();
         RebuildProjectList();
         RebuildTabs();
@@ -83,6 +94,15 @@ public sealed partial class MainWindow : Window
             AppearanceMode.Dark => ElementTheme.Dark,
             _ => ElementTheme.Default
         };
+    }
+
+
+    public void ApplyUiDensityMode(UiDensityMode mode)
+    {
+        var legacy = mode == UiDensityMode.Legacy;
+        LegacyTitleBar.Visibility = legacy ? Visibility.Visible : Visibility.Collapsed;
+        NativeTitleBar.Visibility = legacy ? Visibility.Collapsed : Visibility.Visible;
+        SetTitleBar(legacy ? LegacyTitleDragRegion : NativeTitleBar);
     }
 
 
@@ -112,9 +132,11 @@ public sealed partial class MainWindow : Window
         NewProjectButton.Click += async (_, _) => await OpenProjectAsync();
         NewWindowButton.Click += (_, _) => _app.CreateWindow(new WindowState());
         SettingsButton.Click += (_, _) => OpenSettings();
-        ToggleLeftSidebarButton.Click += (_, _) => ToggleLeftSidebar();
-        ToggleRightSidebarButton.Click += (_, _) => ToggleRightSidebar();
-        CommandPaletteButton.Click += async (_, _) => await OpenCommandPaletteAsync();
+        LegacyToggleLeftSidebarButton.Click += (_, _) => ToggleLeftSidebar();
+        LegacyToggleRightSidebarButton.Click += (_, _) => ToggleRightSidebar();
+        NativeToggleRightSidebarButton.Click += (_, _) => ToggleRightSidebar();
+        LegacyCommandPaletteButton.Click += async (_, _) => await OpenCommandPaletteAsync();
+        NativeCommandPaletteButton.Click += async (_, _) => await OpenCommandPaletteAsync();
         NewSessionSplitButton.Click += (_, _) => CreateNewSession(_services.ShellProfiles.DefaultProfile, ShellLaunchMode.Normal);
         NewSessionSplitButton.Flyout = BuildShellFlyout();
         BranchButton.Click += async (_, _) => await OpenBranchFlyoutAsync();
@@ -147,6 +169,14 @@ public sealed partial class MainWindow : Window
         AddShortcut(VirtualKey.Up, VirtualKeyModifiers.Menu | VirtualKeyModifiers.Shift, () => _paneControl?.ResizeFocusedPane(PaneNavigationDirection.Up));
         AddShortcut(VirtualKey.Down, VirtualKeyModifiers.Menu | VirtualKeyModifiers.Shift, () => _paneControl?.ResizeFocusedPane(PaneNavigationDirection.Down));
     }
+
+    private void MainRoot_Loaded(object sender, RoutedEventArgs e)
+    {
+        MainRoot.Loaded -= MainRoot_Loaded;
+        _rightPanelNavigationReady = true;
+        _ = ShowRightPanelAsync(_state.SelectedRightPanel, animate: false);
+    }
+    private void NativeTitleBar_PaneToggleRequested(TitleBar sender, object args) => ToggleLeftSidebar();
 
     private void AddShortcut(VirtualKey key, VirtualKeyModifiers modifiers, Action action)
     {
@@ -278,7 +308,7 @@ public sealed partial class MainWindow : Window
 
     private async Task RenameSessionAsync(Guid sessionId)
     {
-        var box = new TextBox { PlaceholderText = "Session title", MinWidth = 320 };
+        var box = new TextBox { PlaceholderText = "Session title", MinWidth = WinKeroUi.DialogFieldMinWidth };
         var dialog = new ContentDialog { Title = "Rename session", Content = box, PrimaryButtonText = "Rename", CloseButtonText = "Cancel", XamlRoot = MainRoot.XamlRoot, DefaultButton = ContentDialogButton.Primary };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(box.Text)) MutateCurrentProject(p => WorkspaceStateService.RenameSession(p, sessionId, box.Text));
     }
@@ -378,7 +408,7 @@ public sealed partial class MainWindow : Window
     private async Task RenameProjectAsync(Guid projectId)
     {
         var project = _state.Projects.FirstOrDefault(p => p.Id == projectId); if (project is null) return;
-        var box = new TextBox { Text = project.DisplayTitle, MinWidth = 320 };
+        var box = new TextBox { Text = project.DisplayTitle, MinWidth = WinKeroUi.DialogFieldMinWidth };
         box.Loaded += (_, _) => { box.Focus(FocusState.Programmatic); box.SelectAll(); };
         var dialog = new ContentDialog { XamlRoot = MainRoot.XamlRoot, Title = "Rename Project", Content = box, PrimaryButtonText = "Rename", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Primary };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(box.Text)) MutateProject(projectId, p => WorkspaceStateService.RenameProject(p, box.Text));
@@ -712,6 +742,7 @@ public sealed partial class MainWindow : Window
             AddedText.Text = stats.Added > 0 ? $"+{stats.Added}" : string.Empty;
             DeletedText.Text = stats.Deleted > 0 ? $"−{stats.Deleted}" : string.Empty;
             CleanStateText.Text = status.IsClean ? "● Clean" : $"● {status.Files.Count} changed";
+            CleanStateText.Foreground = (Brush)Application.Current.Resources[status.IsClean ? "SystemFillColorSuccessBrush" : "SystemFillColorCautionBrush"];
             UpdateToolbarVisibility(true);
         }
         catch (OperationCanceledException) { }
@@ -735,9 +766,9 @@ public sealed partial class MainWindow : Window
         {
             var branches = await _services.Git.GetBranchesAsync(repo);
             var flyout = new Flyout { Placement = FlyoutPlacementMode.Top };
-            var panel = new StackPanel { Width = 360, MaxHeight = 470, Spacing = 6, Padding = new Thickness(8) };
+            var panel = new StackPanel { Width = WinKeroUi.BranchFlyoutWidth, MaxHeight = WinKeroUi.BranchFlyoutMaxHeight, Spacing = WinKeroUi.SpaceS, Padding = new Thickness(WinKeroUi.SpaceS) };
             var search = new AutoSuggestBox { PlaceholderText = "Filter branches…" };
-            var list = new ListView { SelectionMode = ListViewSelectionMode.Single, MaxHeight = 350, IsItemClickEnabled = true };
+            var list = new ListView { SelectionMode = ListViewSelectionMode.Single, MaxHeight = WinKeroUi.BranchListMaxHeight, IsItemClickEnabled = true };
             var create = new Button { Content = "Create new branch…", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
 
             void Fill(string query)
@@ -775,7 +806,7 @@ public sealed partial class MainWindow : Window
                 var proposed = search.Text.Trim();
                 if (string.IsNullOrWhiteSpace(proposed))
                 {
-                    var box = new TextBox { PlaceholderText = "feature/my-branch", Width = 360 };
+                    var box = new TextBox { PlaceholderText = "feature/my-branch", Width = WinKeroUi.BranchFlyoutWidth };
                     var dialog = new ContentDialog { XamlRoot = MainRoot.XamlRoot, Title = "Create Branch", Content = box, PrimaryButtonText = "Create", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Primary };
                     if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
                     proposed = box.Text.Trim();
@@ -794,31 +825,131 @@ public sealed partial class MainWindow : Window
 
     private void RightPanelSelector_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
     {
-        if (sender.SelectedItem?.Tag is string tag && Enum.TryParse<RightPanelKind>(tag, out var panel)) { _state = _state with { SelectedRightPanel = panel }; _ = RefreshRightPanelAsync(); NotifyStateChanged(); }
+        if (sender.SelectedItem?.Tag is not string tag || !Enum.TryParse<RightPanelKind>(tag, out var panel)) return;
+        _state = _state with { SelectedRightPanel = panel };
+        if (_rightPanelNavigationReady)
+            _ = ShowRightPanelAsync(panel, animate: true);
+        NotifyStateChanged();
     }
 
     private void SelectRightPanel(RightPanelKind kind)
     {
         var target = RightPanelSelector.Items.FirstOrDefault(i => string.Equals(i.Tag as string, kind.ToString(), StringComparison.Ordinal));
-        if (target is not null) RightPanelSelector.SelectedItem = target;
-        _state = _state with { SelectedRightPanel = kind }; _ = RefreshRightPanelAsync();
+        _state = _state with { SelectedRightPanel = kind };
+        if (target is not null && !ReferenceEquals(RightPanelSelector.SelectedItem, target))
+        {
+            RightPanelSelector.SelectedItem = target;
+            return;
+        }
+
+        if (_rightPanelNavigationReady)
+            _ = ShowRightPanelAsync(kind, animate: false);
     }
 
-    private async Task RefreshRightPanelAsync()
-    {
-        if (RightSidebar.Visibility != Visibility.Visible) return;
-        if (_activeRightPanel is IDisposable previousPanel)
-            previousPanel.Dispose();
+    private Task RefreshRightPanelAsync() => ShowRightPanelAsync(_state.SelectedRightPanel, animate: false);
 
-        _activeRightPanel = _state.SelectedRightPanel switch
+        private async Task ShowRightPanelAsync(RightPanelKind kind, bool animate)
+    {
+        if (!_rightPanelNavigationReady || RightSidebar.Visibility != Visibility.Visible) return;
+
+        var panel = GetOrCreateRightPanel(kind);
+        if (RightPanelFrame.Content is RightPanelHostPage currentPage &&
+            ReferenceEquals(currentPage.Panel, panel))
+        {
+            if (panel is IRefreshablePanel currentRefreshable)
+                await currentRefreshable.RefreshAsync();
+            return;
+        }
+
+        var currentIndex = RightPanelSelector.Items.IndexOf(RightPanelSelector.SelectedItem);
+        var token = RightPanelNavigationRegistry.Register(panel);
+        bool navigated;
+
+        try
+        {
+            if (animate &&
+                _previousRightPanelIndex >= 0 &&
+                currentIndex >= 0 &&
+                currentIndex != _previousRightPanelIndex)
+            {
+                var effect = currentIndex > _previousRightPanelIndex
+                    ? SlideNavigationTransitionEffect.FromRight
+                    : SlideNavigationTransitionEffect.FromLeft;
+
+                navigated = RightPanelFrame.Navigate(
+                    typeof(RightPanelHostPage),
+                    token,
+                    new SlideNavigationTransitionInfo { Effect = effect });
+            }
+            else
+            {
+                navigated = RightPanelFrame.Navigate(
+                    typeof(RightPanelHostPage),
+                    token);
+            }
+        }
+        catch
+        {
+            RightPanelNavigationRegistry.Release(token);
+            throw;
+        }
+
+        if (!navigated)
+        {
+            RightPanelNavigationRegistry.Release(token);
+            return;
+        }
+
+        if (currentIndex >= 0)
+            _previousRightPanelIndex = currentIndex;
+
+        if (panel is IRefreshablePanel refreshable)
+            await refreshable.RefreshAsync();
+    }
+
+    private FrameworkElement GetOrCreateRightPanel(RightPanelKind kind)
+    {
+        var signature = RightPanelSignature(kind);
+        if (_rightPanelCache.TryGetValue(kind, out var cached) && string.Equals(cached.Signature, signature, StringComparison.Ordinal))
+            return cached.Panel;
+
+        if (cached is not null)
+        {
+            if (RightPanelFrame.Content is RightPanelHostPage page && ReferenceEquals(page.Panel, cached.Panel))
+                page.DetachPanel();
+            if (cached.Panel is IDisposable disposable) disposable.Dispose();
+            _rightPanelCache.Remove(kind);
+        }
+
+        FrameworkElement panel = kind switch
         {
             RightPanelKind.Files => new FilesPanel(_services, CurrentProject, OpenFileFromPanel, OpenFileToSideFromPanel, path => _paneControl?.ChangeDirectoryInFocusedTerminalAsync(path) ?? Task.CompletedTask, OnFilesystemRenamed, ShowError),
             RightPanelKind.Git => new GitPanel(_services, CurrentProject, OpenDiffFromPanel, OpenCommitDiffFromPanel, OpenFileFromPanel, ShowError),
             _ => new InfoPanel(_services, CurrentProject, _paneControl, ShowError)
         };
-        if (_activeRightPanel is Control panelControl) panelControl.FontSize = Math.Clamp(_services.Settings.SidebarFontSize, 9, 18);
-        RightPanelHost.Children.Clear(); RightPanelHost.Children.Add(_activeRightPanel);
-        if (_activeRightPanel is IRefreshablePanel refreshable) await refreshable.RefreshAsync();
+
+        _rightPanelCache[kind] = new RightPanelCacheEntry(signature, panel);
+        return panel;
+    }
+
+    private string RightPanelSignature(RightPanelKind kind)
+    {
+        var project = CurrentProject;
+        var projectRoot = project?.ResolvedDirectory ?? project?.PinnedDirectory ?? string.Empty;
+        var projectKey = $"{project?.Id:N}|{projectRoot}";
+        return kind == RightPanelKind.Info ? $"{projectKey}|{CurrentSession?.Id:N}" : projectKey;
+    }
+
+    private void ResetRightPanelCache()
+    {
+        if (RightPanelFrame.Content is RightPanelHostPage page)
+            page.DetachPanel();
+
+        RightPanelFrame.Content = null;
+        foreach (var entry in _rightPanelCache.Values)
+            if (entry.Panel is IDisposable disposable) disposable.Dispose();
+        _rightPanelCache.Clear();
+        _previousRightPanelIndex = -1;
     }
 
     private void OpenFileFromPanel(string path)
@@ -881,6 +1012,7 @@ public sealed partial class MainWindow : Window
             ApplySettingsToChrome();
             NewSessionSplitButton.Flyout = BuildShellFlyout();
             foreach (var workspace in _sessionWorkspaces.Values) workspace.ApplySettings();
+            ResetRightPanelCache();
             await RefreshGitStatusAsync();
             await RefreshRightPanelAsync();
         };
@@ -889,9 +1021,19 @@ public sealed partial class MainWindow : Window
 
     private void ApplySettingsToChrome()
     {
-        ProjectList.FontSize = Math.Clamp(_services.Settings.SidebarFontSize, 9, 18);
-        RightPanelSelector.FontSize = Math.Clamp(_services.Settings.SidebarFontSize - 1, 9, 18);
-        SessionTabs.FontSize = Math.Clamp(_services.Settings.SidebarFontSize - 1, 9, 18);
+        if (WinKeroUi.IsLegacy(_services.Settings))
+        {
+            ProjectList.FontSize = Math.Clamp(_services.Settings.SidebarFontSize, 9, 18);
+            RightPanelSelector.FontSize = Math.Clamp(_services.Settings.SidebarFontSize - 1, 9, 18);
+            SessionTabs.FontSize = Math.Clamp(_services.Settings.SidebarFontSize - 1, 9, 18);
+        }
+        else
+        {
+            ProjectList.ClearValue(Control.FontSizeProperty);
+            RightPanelSelector.ClearValue(Control.FontSizeProperty);
+            SessionTabs.ClearValue(Control.FontSizeProperty);
+        }
+
         UpdateToolbarVisibility(CurrentProject?.ResolvedDirectory is { } directory && IsGitRoot(directory));
     }
 

@@ -3,11 +3,19 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Microsoft.UI.Xaml.Controls">
 
-    <!-- Exact v0.1.1 shell overrides retained only for the Legacy density profile. -->
+    <!-- Exact v0.1.1 control overrides retained only for the Legacy density profile. -->
     <Style x:Key="WinKeroShellIconButtonStyle"
            TargetType="Button"
            BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="MinWidth" Value="30" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Padding" Value="7,4" />
+        <Setter Property="CornerRadius" Value="5" />
+    </Style>
+
+    <Style x:Key="WinKeroShellTextCommandButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="MinHeight" Value="30" />
         <Setter Property="Padding" Value="7,4" />
         <Setter Property="CornerRadius" Value="5" />
@@ -43,6 +51,9 @@
         <Setter Property="FontSize" Value="11" />
     </Style>
 
+    <x:Double x:Key="WinKeroShellSessionStripMinHeight">38</x:Double>
+    <x:Double x:Key="WinKeroShellStatusStripMinHeight">32</x:Double>
+    <Thickness x:Key="WinKeroShellSessionActionsMargin">0,0,2,0</Thickness>
     <GridLength x:Key="WinKeroRightSelectorRowHeight">42</GridLength>
     <Thickness x:Key="WinKeroRightSelectorMargin">7,5</Thickness>
 </ResourceDictionary>

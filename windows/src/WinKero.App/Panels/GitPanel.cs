@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.VisualBasic.FileIO;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
+using WinKero.App.DesignSystem;
 using WinKero.App.Services;
 using WinKero.Core.Git;
 using WinKero.Core.Models;
@@ -19,13 +20,13 @@ public sealed class GitPanel : UserControl, IRefreshablePanel, IDisposable
     private readonly Action<string> _openCommitDiff;
     private readonly Action<string> _openFile;
     private readonly Action<string, string> _showError;
-    private readonly StackPanel _changes = new() { Spacing = 8 };
-    private readonly StackPanel _history = new() { Spacing = 3 };
-    private readonly TextBox _commitMessage = new() { PlaceholderText = "Commit message", AcceptsReturn = true, MinHeight = 58, TextWrapping = TextWrapping.Wrap };
-    private readonly TextBlock _branch = new() { FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
-    private readonly TextBlock _path = new() { FontSize = 10, Opacity = 0.55, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly StackPanel _changes = new() { Spacing = WinKeroUi.SpaceS };
+    private readonly StackPanel _history = new() { Spacing = WinKeroUi.SpaceXs };
+    private readonly TextBox _commitMessage = new() { PlaceholderText = "Commit message", AcceptsReturn = true, MinHeight = WinKeroUi.GitCommitMessageMinHeight, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _branch = new();
+    private readonly TextBlock _path = new() { Opacity = 0.55, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly AutoSuggestBox _filter = new() { PlaceholderText = "Filter changes" };
-    private readonly ProgressBar _progress = new() { IsIndeterminate = true, Visibility = Visibility.Collapsed, Height = 2 };
+    private readonly ProgressBar _progress = new() { IsIndeterminate = true, Visibility = Visibility.Collapsed };
     private readonly SplitButton _commitButton = new() { Content = "Commit Staged", HorizontalAlignment = HorizontalAlignment.Stretch, IsEnabled = false };
     private readonly Dictionary<CommitMode, MenuFlyoutItem> _commitMenuItems = [];
     private GitStatusSnapshot? _status;
@@ -43,20 +44,71 @@ public sealed class GitPanel : UserControl, IRefreshablePanel, IDisposable
 
     private void BuildUi()
     {
-        var root = new Grid(); root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        var top = new StackPanel { Spacing = 6, Padding = new Thickness(8, 5, 8, 6) }; var header = new Grid(); header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var labels = new StackPanel { Spacing = 1 }; labels.Children.Add(_branch); labels.Children.Add(_path); header.Children.Add(labels);
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal };
-        var refresh = Small(Symbol.Refresh, "Refresh"); refresh.Click += async (_, _) => await RefreshAsync(); buttons.Children.Add(refresh);
-        var overflow = new DropDownButton { Content = new SymbolIcon(Symbol.More), Padding = new Thickness(6, 3, 6, 3), MinWidth = 28, MinHeight = 28, Flyout = BuildOverflowMenu() }; buttons.Children.Add(overflow); Grid.SetColumn(buttons, 1); header.Children.Add(buttons); top.Children.Add(header); top.Children.Add(_filter); _filter.TextChanged += (_, e) => { if (e.Reason == AutoSuggestionBoxTextChangeReason.UserInput) RenderChanges(); }; top.Children.Add(_progress); root.Children.Add(top);
-        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; var body = new StackPanel { Spacing = 12, Padding = new Thickness(8, 3, 8, 12) };
-        body.Children.Add(new TextBlock { Text = "Changes", FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }); body.Children.Add(_changes); body.Children.Add(_commitMessage);
+        var legacy = WinKeroUi.IsLegacy(_services.Settings);
+        WinKeroUi.ApplyTextRole(_branch, _services.Settings, WinKeroTextRole.BodyStrong, legacyFontSize: 11, legacySemiBold: true);
+        WinKeroUi.ApplyTextRole(_path, _services.Settings, WinKeroTextRole.Caption, legacyFontSize: 10);
+
+        var root = new Grid();
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+        var top = new StackPanel
+        {
+            Spacing = legacy ? 6 : WinKeroUi.SpaceS,
+            Padding = legacy ? new Thickness(8, 5, 8, 6) : new Thickness(WinKeroUi.SpaceM, WinKeroUi.SpaceS, WinKeroUi.SpaceM, WinKeroUi.SpaceS)
+        };
+        var header = new Grid { ColumnSpacing = legacy ? 0 : WinKeroUi.SpaceXs };
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var labels = new StackPanel { Spacing = legacy ? 1 : 0 };
+        labels.Children.Add(_branch);
+        labels.Children.Add(_path);
+        header.Children.Add(labels);
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = legacy ? 0 : WinKeroUi.SpaceXs };
+        var refresh = Small(Symbol.Refresh, "Refresh");
+        refresh.Click += async (_, _) => await RefreshAsync();
+        buttons.Children.Add(refresh);
+        var overflow = new DropDownButton { Content = new SymbolIcon(Symbol.More), Flyout = BuildOverflowMenu() };
+        WinKeroUi.ConfigureDropDownButton(overflow, _services.Settings, 28, 28, new Thickness(6, 3, 6, 3));
+        ToolTipService.SetToolTip(overflow, "Git actions");
+        buttons.Children.Add(overflow);
+        Grid.SetColumn(buttons, 1);
+        header.Children.Add(buttons);
+        top.Children.Add(header);
+        top.Children.Add(_filter);
+        _filter.TextChanged += (_, e) => { if (e.Reason == AutoSuggestionBoxTextChangeReason.UserInput) RenderChanges(); };
+        top.Children.Add(_progress);
+        root.Children.Add(top);
+
+        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var body = new StackPanel
+        {
+            Spacing = legacy ? 12 : WinKeroUi.SpaceL,
+            Padding = legacy ? new Thickness(8, 3, 8, 12) : new Thickness(WinKeroUi.SpaceM, WinKeroUi.SpaceXs, WinKeroUi.SpaceM, WinKeroUi.SpaceL)
+        };
+        var changesHeader = new TextBlock { Text = "Changes" };
+        WinKeroUi.ApplyTextRole(changesHeader, _services.Settings, WinKeroTextRole.BodyStrong, legacyFontSize: 12, legacySemiBold: true);
+        body.Children.Add(changesHeader);
+        body.Children.Add(_changes);
+        body.Children.Add(_commitMessage);
         _commitMessage.TextChanged += (_, _) => UpdateCommitUi();
+
         var commitAccelerator = new KeyboardAccelerator { Key = VirtualKey.Enter, Modifiers = VirtualKeyModifiers.Control };
         commitAccelerator.Invoked += async (_, args) => { args.Handled = true; await CommitPrimaryAsync(); };
         _commitMessage.KeyboardAccelerators.Add(commitAccelerator);
-        _commitButton.Click += async (_, _) => await CommitPrimaryAsync(); _commitButton.Flyout = BuildCommitMenu(); body.Children.Add(_commitButton);
-        body.Children.Add(new TextBlock { Text = "Recent Commits", FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 0) }); body.Children.Add(_history); scroll.Content = body; Grid.SetRow(scroll, 1); root.Children.Add(scroll); Content = root;
+        _commitButton.Click += async (_, _) => await CommitPrimaryAsync();
+        _commitButton.Flyout = BuildCommitMenu();
+        body.Children.Add(_commitButton);
+
+        var recentHeader = new TextBlock { Text = "Recent Commits", Margin = new Thickness(0, legacy ? 6 : WinKeroUi.SpaceS, 0, 0) };
+        WinKeroUi.ApplyTextRole(recentHeader, _services.Settings, WinKeroTextRole.BodyStrong, legacyFontSize: 12, legacySemiBold: true);
+        body.Children.Add(recentHeader);
+        body.Children.Add(_history);
+        scroll.Content = body;
+        Grid.SetRow(scroll, 1);
+        root.Children.Add(scroll);
+        Content = root;
     }
 
     public async Task RefreshAsync(CancellationToken cancellationToken = default)
@@ -81,19 +133,73 @@ public sealed class GitPanel : UserControl, IRefreshablePanel, IDisposable
         AddGroup("Conflicts", files.Where(f => f.IsConflict), GitAction.Resolve);
         AddGroup("Staged", files.Where(f => !f.IsConflict && f.HasIndexChanges), GitAction.Unstage);
         AddGroup("Changes", files.Where(f => !f.IsConflict && f.HasWorkTreeChanges), GitAction.Stage);
-        if (files.Length == 0) _changes.Children.Add(new TextBlock { Text = "Working tree clean", FontSize = 11, Opacity = 0.65, Margin = new Thickness(2, 4, 0, 4) });
+        if (files.Length == 0)
+        {
+            var clean = new TextBlock { Text = "Working tree clean", Opacity = 0.65, Margin = new Thickness(WinKeroUi.SpaceXs, WinKeroUi.SpaceXs, 0, WinKeroUi.SpaceXs) };
+            WinKeroUi.ApplyTextRole(clean, _services.Settings, WinKeroTextRole.Caption, legacyFontSize: 11);
+            _changes.Children.Add(clean);
+        }
     }
 
     private void AddGroup(string name, IEnumerable<GitFileStatus> files, GitAction primary)
     {
-        var list = files.ToArray(); if (list.Length == 0) return; _changes.Children.Add(new TextBlock { Text = $"{name}  {list.Length}", FontSize = 10, Opacity = 0.65, Margin = new Thickness(2, 2, 0, 0) }); foreach (var file in list) _changes.Children.Add(BuildFileRow(file, primary));
+        var list = files.ToArray();
+        if (list.Length == 0) return;
+
+        var legacy = WinKeroUi.IsLegacy(_services.Settings);
+        var header = new TextBlock
+        {
+            Text = $"{name}  {list.Length}",
+            Opacity = 0.65,
+            Margin = legacy ? new Thickness(2, 2, 0, 0) : new Thickness(WinKeroUi.SpaceXs, 0, 0, 0)
+        };
+        WinKeroUi.ApplyTextRole(header, _services.Settings, WinKeroTextRole.Caption, legacyFontSize: 10);
+        _changes.Children.Add(header);
+        foreach (var file in list) _changes.Children.Add(BuildFileRow(file, primary));
     }
 
     private FrameworkElement BuildFileRow(GitFileStatus file, GitAction primary)
     {
-        var grid = new Grid { Padding = new Thickness(2, 3, 0, 3) }; grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var open = new Button { Content = new StackPanel { Children = { new TextBlock { Text = Path.GetFileName(file.Path), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis }, new TextBlock { Text = file.Path, FontSize = 9, Opacity = 0.5, TextTrimming = TextTrimming.CharacterEllipsis } } }, HorizontalContentAlignment = HorizontalAlignment.Left, HorizontalAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(4, 2, 4, 2) }; open.Click += (_, _) => _openDiff(file.Path, file.HasIndexChanges && !file.HasWorkTreeChanges); grid.Children.Add(open);
-        var actions = new StackPanel { Orientation = Orientation.Horizontal }; var main = Small(primary == GitAction.Unstage ? Symbol.Remove : Symbol.Add, primary.ToString()); main.Click += async (_, _) => await ApplyActionAsync(file, primary); actions.Children.Add(main); var discard = Small(Symbol.Undo, "Discard"); discard.IsEnabled = file.HasWorkTreeChanges; discard.Click += async (_, _) => await DiscardAsync(file); actions.Children.Add(discard); var fileButton = Small(Symbol.Document, "Open file"); fileButton.Click += (_, _) => _openFile(Path.Combine(Repo!, file.Path)); actions.Children.Add(fileButton); Grid.SetColumn(actions, 1); grid.Children.Add(actions); return grid;
+        var legacy = WinKeroUi.IsLegacy(_services.Settings);
+        var grid = new Grid
+        {
+            Padding = legacy ? new Thickness(2, 3, 0, 3) : new Thickness(0, WinKeroUi.SpaceXs, 0, WinKeroUi.SpaceXs),
+            ColumnSpacing = legacy ? 0 : WinKeroUi.SpaceXs
+        };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var title = new TextBlock { Text = Path.GetFileName(file.Path), TextTrimming = TextTrimming.CharacterEllipsis };
+        WinKeroUi.ApplyTextRole(title, _services.Settings, WinKeroTextRole.Body, legacyFontSize: 11);
+        var path = new TextBlock { Text = file.Path, Opacity = 0.5, TextTrimming = TextTrimming.CharacterEllipsis };
+        WinKeroUi.ApplyTextRole(path, _services.Settings, WinKeroTextRole.Caption, legacyFontSize: 9);
+        var openContent = new StackPanel { Spacing = 0 };
+        openContent.Children.Add(title);
+        openContent.Children.Add(path);
+        var open = new Button
+        {
+            Content = openContent,
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+            HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        WinKeroUi.ConfigureRowButton(open, _services.Settings, new Thickness(4, 2, 4, 2));
+        open.Click += (_, _) => _openDiff(file.Path, file.HasIndexChanges && !file.HasWorkTreeChanges);
+        grid.Children.Add(open);
+
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = legacy ? 0 : WinKeroUi.SpaceXs };
+        var main = Small(primary == GitAction.Unstage ? Symbol.Remove : Symbol.Add, primary.ToString());
+        main.Click += async (_, _) => await ApplyActionAsync(file, primary);
+        actions.Children.Add(main);
+        var discard = Small(Symbol.Undo, "Discard");
+        discard.IsEnabled = file.HasWorkTreeChanges;
+        discard.Click += async (_, _) => await DiscardAsync(file);
+        actions.Children.Add(discard);
+        var fileButton = Small(Symbol.Document, "Open file");
+        fileButton.Click += (_, _) => _openFile(Path.Combine(Repo!, file.Path));
+        actions.Children.Add(fileButton);
+        Grid.SetColumn(actions, 1);
+        grid.Children.Add(actions);
+        return grid;
     }
 
     private async Task ApplyActionAsync(GitFileStatus file, GitAction action)
@@ -213,10 +319,34 @@ public sealed class GitPanel : UserControl, IRefreshablePanel, IDisposable
 
     private void RenderHistory(IReadOnlyList<GitCommitInfo> commits)
     {
-        _history.Children.Clear(); foreach (var commit in commits)
+        _history.Children.Clear();
+        var legacy = WinKeroUi.IsLegacy(_services.Settings);
+        foreach (var commit in commits)
         {
             var refs = commit.References.Count == 0 ? string.Empty : " · " + string.Join(" · ", commit.References.Take(3));
-            var row = new Button { HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(5, 4, 5, 4) }; var grid = new Grid(); grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); var subject = new TextBlock { Text = commit.Subject, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis }; grid.Children.Add(subject); var meta = new TextBlock { Text = $"{commit.ShortHash} · {commit.Author}{refs}", FontSize = 9, Opacity = 0.55, TextTrimming = TextTrimming.CharacterEllipsis }; Grid.SetRow(meta, 1); grid.Children.Add(meta); row.Content = grid; row.Click += (_, _) => _openCommitDiff(commit.Hash); row.ContextFlyout = CommitContext(commit); ToolTipService.SetToolTip(row, "Open commit diff"); _history.Children.Add(row);
+            var subject = new TextBlock { Text = commit.Subject, TextTrimming = TextTrimming.CharacterEllipsis };
+            WinKeroUi.ApplyTextRole(subject, _services.Settings, WinKeroTextRole.Body, legacyFontSize: 11);
+            var meta = new TextBlock
+            {
+                Text = $"{commit.ShortHash} · {commit.Author}{refs}",
+                Opacity = 0.55,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            WinKeroUi.ApplyTextRole(meta, _services.Settings, WinKeroTextRole.Caption, legacyFontSize: 9);
+
+            var grid = new Grid();
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            grid.Children.Add(subject);
+            Grid.SetRow(meta, 1);
+            grid.Children.Add(meta);
+
+            var row = new Button { HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = grid };
+            WinKeroUi.ConfigureRowButton(row, _services.Settings, new Thickness(5, 4, 5, 4));
+            row.Click += (_, _) => _openCommitDiff(commit.Hash);
+            row.ContextFlyout = CommitContext(commit);
+            ToolTipService.SetToolTip(row, "Open commit diff");
+            _history.Children.Add(row);
         }
     }
 
@@ -231,7 +361,8 @@ public sealed class GitPanel : UserControl, IRefreshablePanel, IDisposable
     }
 
     private static bool IsGit(string path) => Directory.Exists(Path.Combine(path, ".git")) || File.Exists(Path.Combine(path, ".git"));
-    private static Button Small(Symbol symbol, string tip) { var b = new Button { Content = new SymbolIcon(symbol), Padding = new Thickness(6, 3, 6, 3), MinWidth = 28, MinHeight = 28 }; ToolTipService.SetToolTip(b, tip); return b; }
+    private Button Small(Symbol symbol, string tip)
+        => WinKeroUi.IconButton(symbol, tip, _services.Settings, 28, 28, new Thickness(6, 3, 6, 3));
     private static void Copy(string value) { var data = new DataPackage(); data.SetText(value); Clipboard.SetContent(data); }
     public void Dispose() { if (_disposed) return; _disposed = true; _refreshCts?.Cancel(); _refreshCts?.Dispose(); GC.SuppressFinalize(this); }
     private enum GitAction { Stage, Unstage, Resolve }

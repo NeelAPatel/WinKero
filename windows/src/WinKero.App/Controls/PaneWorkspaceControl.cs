@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using WinKero.App.Dialogs;
+using WinKero.App.DesignSystem;
 using WinKero.App.Services;
 using WinKero.Core.Editor;
 using WinKero.Core.Models;
@@ -76,6 +77,9 @@ public sealed class PaneWorkspaceControl : UserControl, IDisposable
             if (body is CodeEditorControl editor) editor.ApplySettings(_services.Settings);
             else if (body is DiffViewerControl diff) diff.ApplySettings();
         }
+
+        // Pane bodies are cached; re-rendering only rebuilds native chrome around them.
+        Render();
     }
 
     public void FocusPane(PaneNavigationDirection direction)
@@ -223,7 +227,8 @@ public sealed class PaneWorkspaceControl : UserControl, IDisposable
         if (_session.FocusedPaneId is not { } id || !_terminals.TryGetValue(id, out var runtime)) return;
         var query = new TextBox { PlaceholderText = "Search terminal output", MinWidth = 460 };
         var results = new ListView { MinHeight = 260, MaxHeight = 420, SelectionMode = ListViewSelectionMode.None, IsTabStop = false };
-        var count = new TextBlock { Opacity = 0.62, FontSize = 11 };
+        var count = new TextBlock { Opacity = 0.62 };
+        WinKeroUi.ApplyTextRole(count, _services.Settings, WinKeroTextRole.Caption, legacyFontSize: 11);
         void Refresh()
         {
             var matches = runtime.SearchOutput(query.Text, 200);
@@ -274,18 +279,19 @@ public sealed class PaneWorkspaceControl : UserControl, IDisposable
         var split = (SplitPaneNode)node;
         var grid = new Grid { Background = (Brush)Application.Current.Resources["WinKeroTerminalBrush"] };
         var divider = new Border { Background = (Brush)Application.Current.Resources["WinKeroBorderBrush"] };
+        var dividerThickness = WinKeroUi.EffectivePaneSplitterThickness(_services.Settings);
         if (split.Orientation == SplitOrientation.Horizontal)
         {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(split.Ratio, GridUnitType.Star), MinWidth = 80 });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - split.Ratio, GridUnitType.Star), MinWidth = 80 });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(split.Ratio, GridUnitType.Star), MinWidth = WinKeroUi.PaneMinimumWidth });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(dividerThickness) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - split.Ratio, GridUnitType.Star), MinWidth = WinKeroUi.PaneMinimumWidth });
             var first = BuildNode(split.First); var second = BuildNode(split.Second); Grid.SetColumn(first, 0); Grid.SetColumn(divider, 1); Grid.SetColumn(second, 2); grid.Children.Add(first); grid.Children.Add(divider); grid.Children.Add(second);
         }
         else
         {
-            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(split.Ratio, GridUnitType.Star), MinHeight = 60 });
-            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(5) });
-            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1 - split.Ratio, GridUnitType.Star), MinHeight = 60 });
+            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(split.Ratio, GridUnitType.Star), MinHeight = WinKeroUi.PaneMinimumHeight });
+            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(dividerThickness) });
+            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1 - split.Ratio, GridUnitType.Star), MinHeight = WinKeroUi.PaneMinimumHeight });
             var first = BuildNode(split.First); var second = BuildNode(split.Second); Grid.SetRow(first, 0); Grid.SetRow(divider, 1); Grid.SetRow(second, 2); grid.Children.Add(first); grid.Children.Add(divider); grid.Children.Add(second);
         }
         WireDivider(divider, grid, split);
@@ -295,12 +301,13 @@ public sealed class PaneWorkspaceControl : UserControl, IDisposable
     private void WireDivider(Border divider, Grid grid, SplitPaneNode split)
     {
         bool dragging = false; Point start = default; double ratio = split.Ratio;
+        var dividerThickness = WinKeroUi.EffectivePaneSplitterThickness(_services.Settings);
         divider.PointerPressed += (_, e) => { dragging = true; start = e.GetCurrentPoint(grid).Position; divider.CapturePointer(e.Pointer); e.Handled = true; };
         divider.PointerMoved += (_, e) =>
         {
             if (!dragging) return; var now = e.GetCurrentPoint(grid).Position;
             var delta = split.Orientation == SplitOrientation.Horizontal ? now.X - start.X : now.Y - start.Y;
-            var total = split.Orientation == SplitOrientation.Horizontal ? Math.Max(1, grid.ActualWidth - 5) : Math.Max(1, grid.ActualHeight - 5);
+            var total = split.Orientation == SplitOrientation.Horizontal ? Math.Max(1, grid.ActualWidth - dividerThickness) : Math.Max(1, grid.ActualHeight - dividerThickness);
             var next = Math.Clamp(ratio + delta / total, PaneLayoutService.MinimumRatio, PaneLayoutService.MaximumRatio);
             if (split.Orientation == SplitOrientation.Horizontal) { grid.ColumnDefinitions[0].Width = new GridLength(next, GridUnitType.Star); grid.ColumnDefinitions[2].Width = new GridLength(1 - next, GridUnitType.Star); }
             else { grid.RowDefinitions[0].Height = new GridLength(next, GridUnitType.Star); grid.RowDefinitions[2].Height = new GridLength(1 - next, GridUnitType.Star); }
@@ -309,7 +316,7 @@ public sealed class PaneWorkspaceControl : UserControl, IDisposable
         divider.PointerReleased += (_, e) =>
         {
             if (!dragging) return; dragging = false; divider.ReleasePointerCapture(e.Pointer); var now = e.GetCurrentPoint(grid).Position;
-            var delta = split.Orientation == SplitOrientation.Horizontal ? now.X - start.X : now.Y - start.Y; var total = split.Orientation == SplitOrientation.Horizontal ? Math.Max(1, grid.ActualWidth - 5) : Math.Max(1, grid.ActualHeight - 5);
+            var delta = split.Orientation == SplitOrientation.Horizontal ? now.X - start.X : now.Y - start.Y; var total = split.Orientation == SplitOrientation.Horizontal ? Math.Max(1, grid.ActualWidth - dividerThickness) : Math.Max(1, grid.ActualHeight - dividerThickness);
             var next = Math.Clamp(ratio + delta / total, PaneLayoutService.MinimumRatio, PaneLayoutService.MaximumRatio); _session = _session with { PaneTree = PaneLayoutService.SetRatio(_session.PaneTree, split.Id, next) }; Commit(); e.Handled = true;
         };
     }
@@ -322,7 +329,9 @@ public sealed class PaneWorkspaceControl : UserControl, IDisposable
             BorderBrush = new SolidColorBrush(Microsoft.UI.Colors.DodgerBlue),
             Background = (Brush)Application.Current.Resources["WinKeroTerminalBrush"]
         };
-        var grid = new Grid(); grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(30) }); grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        var grid = new Grid();
+        grid.RowDefinitions.Add(new RowDefinition { Height = WinKeroUi.IsLegacy(_services.Settings) ? new GridLength(30) : GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         var header = BuildPaneHeader(leaf); var body = BuildPaneBody(leaf); Grid.SetRow(body, 1); grid.Children.Add(header); grid.Children.Add(body); border.Child = grid;
         border.PointerPressed += (_, _) => { if (_session.FocusedPaneId != leaf.Id) { _session = _session with { FocusedPaneId = leaf.Id }; CommitAndRender(); } };
         return border;
@@ -330,13 +339,50 @@ public sealed class PaneWorkspaceControl : UserControl, IDisposable
 
     private FrameworkElement BuildPaneHeader(ContentPaneNode leaf)
     {
-        var grid = new Grid { Background = (Brush)Application.Current.Resources["WinKeroSidebarBrush"], Padding = new Thickness(7, 0, 3, 0) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var title = new TextBlock { Text = PaneTitle(leaf), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 0 };
-        var split = new DropDownButton { Content = new FontIcon { Glyph = "\uE90E", FontSize = 10 }, Padding = new Thickness(7, 3, 7, 3), MinWidth = 28, MinHeight = 26, Flyout = BuildSplitMenu(leaf) };
-        var more = new DropDownButton { Content = new FontIcon { Glyph = "\uE712", FontSize = 11 }, Padding = new Thickness(7, 3, 7, 3), MinWidth = 28, MinHeight = 26, Flyout = BuildPaneMenu(leaf) };
-        actions.Children.Add(split); actions.Children.Add(more); Grid.SetColumn(actions, 1); grid.Children.Add(title); grid.Children.Add(actions); return grid;
+        var legacy = WinKeroUi.IsLegacy(_services.Settings);
+        var grid = new Grid
+        {
+            Background = (Brush)Application.Current.Resources["WinKeroSidebarBrush"],
+            Padding = legacy ? new Thickness(7, 0, 3, 0) : new Thickness(WinKeroUi.SpaceS, WinKeroUi.SpaceXs, WinKeroUi.SpaceXs, WinKeroUi.SpaceXs)
+        };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var title = new TextBlock
+        {
+            Text = PaneTitle(leaf),
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis
+        };
+        WinKeroUi.ApplyTextRole(title, _services.Settings, WinKeroTextRole.Body, legacyFontSize: 11);
+
+        var actions = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = legacy ? 0 : WinKeroUi.SpaceXs
+        };
+
+        var splitIcon = new FontIcon { Glyph = "\uE90E" };
+        var moreIcon = new FontIcon { Glyph = "\uE712" };
+        if (legacy)
+        {
+            splitIcon.FontSize = 10;
+            moreIcon.FontSize = 11;
+        }
+
+        var split = new DropDownButton { Content = splitIcon, Flyout = BuildSplitMenu(leaf) };
+        var more = new DropDownButton { Content = moreIcon, Flyout = BuildPaneMenu(leaf) };
+        WinKeroUi.ConfigureDropDownButton(split, _services.Settings, 28, 26, new Thickness(7, 3, 7, 3));
+        WinKeroUi.ConfigureDropDownButton(more, _services.Settings, 28, 26, new Thickness(7, 3, 7, 3));
+        ToolTipService.SetToolTip(split, "Split pane");
+        ToolTipService.SetToolTip(more, "Pane actions");
+
+        actions.Children.Add(split);
+        actions.Children.Add(more);
+        Grid.SetColumn(actions, 1);
+        grid.Children.Add(title);
+        grid.Children.Add(actions);
+        return grid;
     }
 
     private FlyoutBase BuildSplitMenu(ContentPaneNode leaf)

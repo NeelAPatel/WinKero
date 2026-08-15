@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.VisualBasic.FileIO;
 using Windows.ApplicationModel.DataTransfer;
 using WinKero.App.Controls;
+using WinKero.App.DesignSystem;
 using WinKero.App.Services;
 using WinKero.Core.Files;
 using WinKero.Core.Git;
@@ -27,7 +28,7 @@ public sealed class FilesPanel : UserControl, IRefreshablePanel, IDisposable
     private readonly SolidColorBrush _conflictBrush = new(Colors.OrangeRed);
 
     private readonly TreeView _tree = new() { SelectionMode = TreeViewSelectionMode.Single };
-    private readonly TextBlock _pathText = new() { FontSize = 10, Opacity = 0.6, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock _pathText = new() { Opacity = 0.6, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly Dictionary<string, TreeViewNode> _nodesByRelative = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _loadedDirectories = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _loadingDirectories = new(StringComparer.OrdinalIgnoreCase);
@@ -62,25 +63,28 @@ public sealed class FilesPanel : UserControl, IRefreshablePanel, IDisposable
 
     private void BuildUi()
     {
-        var root = new Grid { Padding = new Thickness(8, 5, 8, 8) };
+        var legacy = WinKeroUi.IsLegacy(_services.Settings);
+        WinKeroUi.ApplyTextRole(_pathText, _services.Settings, WinKeroTextRole.Caption, legacyFontSize: 10);
+
+        var root = new Grid
+        {
+            Padding = legacy ? new Thickness(8, 5, 8, 8) : new Thickness(WinKeroUi.SpaceM, WinKeroUi.SpaceS, WinKeroUi.SpaceM, WinKeroUi.SpaceM)
+        };
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-        var header = new Grid();
+        var header = new Grid { ColumnSpacing = legacy ? 0 : WinKeroUi.SpaceXs };
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        var names = new StackPanel { Spacing = 1 };
-        names.Children.Add(new TextBlock
-        {
-            Text = _project?.DisplayTitle ?? "Files",
-            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-            FontSize = 12
-        });
+        var names = new StackPanel { Spacing = legacy ? 1 : 0 };
+        var title = new TextBlock { Text = _project?.DisplayTitle ?? "Files" };
+        WinKeroUi.ApplyTextRole(title, _services.Settings, WinKeroTextRole.BodyStrong, legacyFontSize: 12, legacySemiBold: true);
+        names.Children.Add(title);
         names.Children.Add(_pathText);
         header.Children.Add(names);
 
-        var actions = new StackPanel { Orientation = Orientation.Horizontal };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = legacy ? 0 : WinKeroUi.SpaceXs };
         var newFile = Small(Symbol.Page2, "New file");
         newFile.Click += async (_, _) => await CreateAsync(folder: false);
         actions.Children.Add(newFile);
@@ -392,7 +396,8 @@ public sealed class FilesPanel : UserControl, IRefreshablePanel, IDisposable
 
     private FrameworkElement BuildRow(FileTreeNode model)
     {
-        var grid = new Grid { Tag = model, Padding = new Thickness(1, 2, 1, 2) };
+        var legacy = WinKeroUi.IsLegacy(_services.Settings);
+        var grid = new Grid { Tag = model, Padding = legacy ? new Thickness(1, 2, 1, 2) : new Thickness(0) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -403,20 +408,20 @@ public sealed class FilesPanel : UserControl, IRefreshablePanel, IDisposable
         var icon = new FontIcon
         {
             Glyph = model.IsDirectory ? "\uE8B7" : FileGlyph(model.Name),
-            FontSize = 12,
-            Margin = new Thickness(0, 0, 6, 0),
+            Margin = new Thickness(0, 0, legacy ? 6 : WinKeroUi.SpaceS, 0),
             Opacity = ignored ? 0.4 : 0.9
         };
+        if (legacy) icon.FontSize = 12;
         if (foreground is not null && !ignored) icon.Foreground = foreground;
         grid.Children.Add(icon);
 
         var name = new TextBlock
         {
             Text = model.Name,
-            FontSize = 11,
             Opacity = ignored ? 0.45 : model.Exists ? 1 : 0.8,
             VerticalAlignment = VerticalAlignment.Center
         };
+        WinKeroUi.ApplyTextRole(name, _services.Settings, WinKeroTextRole.Body, legacyFontSize: 11);
         if (foreground is not null && !ignored) name.Foreground = foreground;
         Grid.SetColumn(name, 1);
         grid.Children.Add(name);
@@ -427,12 +432,12 @@ public sealed class FilesPanel : UserControl, IRefreshablePanel, IDisposable
             var badge = new TextBlock
             {
                 Text = badgeText,
-                FontSize = 10,
                 FontFamily = new FontFamily("Consolas"),
                 Opacity = ignored ? 0.5 : 0.85,
-                Margin = new Thickness(7, 0, 2, 0),
+                Margin = new Thickness(legacy ? 7 : WinKeroUi.SpaceS, 0, legacy ? 2 : WinKeroUi.SpaceXs, 0),
                 VerticalAlignment = VerticalAlignment.Center
             };
+            WinKeroUi.ApplyTextRole(badge, _services.Settings, WinKeroTextRole.Caption, legacyFontSize: 10);
             if (foreground is not null && !ignored) badge.Foreground = foreground;
             ToolTipService.SetToolTip(badge, GitStateLabel(model.GitState));
             Grid.SetColumn(badge, 2);
@@ -812,12 +817,8 @@ public sealed class FilesPanel : UserControl, IRefreshablePanel, IDisposable
 
     private static bool IsGitRoot(string root) => Directory.Exists(Path.Combine(root, ".git")) || File.Exists(Path.Combine(root, ".git"));
 
-    private static Button Small(Symbol symbol, string tip)
-    {
-        var button = new Button { Content = new SymbolIcon(symbol), Padding = new Thickness(6, 3, 6, 3), MinWidth = 28, MinHeight = 28 };
-        ToolTipService.SetToolTip(button, tip);
-        return button;
-    }
+    private Button Small(Symbol symbol, string tip)
+        => WinKeroUi.IconButton(symbol, tip, _services.Settings, 28, 28, new Thickness(6, 3, 6, 3));
 
     private static string FileGlyph(string name) => Path.GetExtension(name).ToLowerInvariant() switch
     {

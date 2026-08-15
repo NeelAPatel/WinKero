@@ -34,3 +34,11 @@ Status values:
 `legacy-v0.1.1-hardcoded-ui-literals.txt` is an inventory, not an instruction to replace every number.
 
 Each line must first be classified as Microsoft-owned, WinKero design-system-owned, product-layout-owned, user/content-owned, or accidental hardcoding.
+## Checkpoint 2 native-composition pass
+
+- Main window: dual title-bar strategy — Legacy custom row, native `TitleBar` for Default/Compact.
+- Session strip: native `TabView.TabStripFooter` hosts the new-session `SplitButton`; standard row height is content-driven.
+- Pane headers: standard-mode DropDownButtons use native sizing; pane bodies remain cached across chrome rebuilds.
+- Right sidebar: `SelectorBar` navigates a `Frame` using directional `SlideNavigationTransitionInfo`; MainWindow owns panel instances so Files lazy/materialized state survives view changes.
+- Files/Info/Git chrome: standard-mode typography maps to WinUI type-ramp styles and icon commands share one semantic command treatment.
+- Git information architecture redesign remains deferred; this pass only normalizes the current control-centric surface.
