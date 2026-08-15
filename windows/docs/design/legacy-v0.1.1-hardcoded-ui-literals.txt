@@ -1,369 +1,215 @@
 # WinKero legacy v0.1.1 hard-coded UI literal snapshot
-# Generated before feat/ui-w11-standards source migration.
+# Repaired from the immutable stabilized archive during checkpoint 2.
 # Baseline commit: 08836b6
 # Archive: WinKero archival v0.1.1-stabilized 2026-08-15_01-16-26.zip
 # Archive SHA-256: 034c6d9cd7ee73cda00ae8fe062c21ee70286559cf04f967faf36bc6d85186bf
-# Captured lines: 362
+# Captured lines: 208
 
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
-0:1:2
+src/WinKero.App/Controls/CodeEditorControl.cs:31:    private readonly Grid _findBar = new() { Visibility = Visibility.Collapsed, Padding = new Thickness(6), ColumnSpacing = 6 };
+src/WinKero.App/Controls/CodeEditorControl.cs:32:    private readonly TextBox _find = new() { PlaceholderText = "Find", MinWidth = 150 };
+src/WinKero.App/Controls/CodeEditorControl.cs:33:    private readonly TextBox _replace = new() { PlaceholderText = "Replace", MinWidth = 150 };
+src/WinKero.App/Controls/CodeEditorControl.cs:43:    private const double MinViewerFontSize = 9;
+src/WinKero.App/Controls/CodeEditorControl.cs:44:    private const double MaxViewerFontSize = 32;
+src/WinKero.App/Controls/CodeEditorControl.cs:52:        _viewerFontSize = Math.Clamp(
+src/WinKero.App/Controls/CodeEditorControl.cs:69:        _viewerFontSize = Math.Clamp(
+src/WinKero.App/Controls/CodeEditorControl.cs:76:        _editor.FontSize = _viewerFontSize;
+src/WinKero.App/Controls/CodeEditorControl.cs:97:            new RowDefinition { Height = GridLength.Auto });
+src/WinKero.App/Controls/CodeEditorControl.cs:100:            new RowDefinition { Height = GridLength.Auto });
+src/WinKero.App/Controls/CodeEditorControl.cs:105:                Height = new GridLength(1, GridUnitType.Star)
+src/WinKero.App/Controls/CodeEditorControl.cs:113:            new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/Controls/CodeEditorControl.cs:116:            new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/Controls/CodeEditorControl.cs:121:                Width = new GridLength(1, GridUnitType.Star)
+src/WinKero.App/Controls/CodeEditorControl.cs:129:            Padding = new Thickness(8, 3, 8, 3)
+src/WinKero.App/Controls/CodeEditorControl.cs:140:            Padding = new Thickness(7, 3, 7, 3)
+src/WinKero.App/Controls/CodeEditorControl.cs:251:        _viewerFontSize = next;
+src/WinKero.App/Controls/CodeEditorControl.cs:252:        _editor.FontSize = next;
+src/WinKero.App/Controls/CodeEditorControl.cs:379:        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+src/WinKero.App/Controls/DiffViewerControl.cs:19:    private readonly TextBlock _summary = new() { FontSize = 11, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center };
+src/WinKero.App/Controls/DiffViewerControl.cs:39:        var root = new Grid(); root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(36) }); root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+src/WinKero.App/Controls/DiffViewerControl.cs:40:        var toolbar = new Grid { Padding = new Thickness(7, 3, 7, 3), Background = (Brush)Application.Current.Resources["WinKeroSidebarBrush"] }; toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/Controls/DiffViewerControl.cs:41:        var view = new ComboBox { MinWidth = 94, SelectedIndex = _descriptor.ViewMode == DiffViewMode.Unified ? 0 : 1, ItemsSource = new[] { "Unified", "Split" } };
+src/WinKero.App/Controls/DiffViewerControl.cs:52:        var edit = new ComboBox { MinWidth = 90, Margin = new Thickness(6, 0, 0, 0), ItemsSource = new[] { "Review", "Edit" }, SelectedIndex = _descriptor.EditMode == DiffEditMode.Edit ? 1 : 0 };
+src/WinKero.App/Controls/DiffViewerControl.cs:161:        list.Padding = new Thickness(0);
+src/WinKero.App/Controls/DiffViewerControl.cs:162:        list.ItemTemplate = (DataTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load("<DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'><Grid Padding='6,1'><Grid.ColumnDefinitions><ColumnDefinition Width='42'/><ColumnDefinition Width='42'/><ColumnDefinition Width='18'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions><TextBlock Text='{Binding OldNumber}' Opacity='.45'/><TextBlock Grid.Column='1' Text='{Binding NewNumber}' Opacity='.45'/><TextBlock Grid.Column='2' Text='{Binding Prefix}'/><TextBlock Grid.Column='3' Text='{Binding Text}' TextWrapping='NoWrap'/></Grid></DataTemplate>");
+src/WinKero.App/Controls/DiffViewerControl.cs:169:        list.ItemTemplate = (DataTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load("<DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'><Grid Padding='4,1' ColumnSpacing='8'><Grid.ColumnDefinitions><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions><TextBlock Text='{Binding OldNumber}' Opacity='.45'/><TextBlock Grid.Column='1' Text='{Binding OldText}'/><TextBlock Grid.Column='2' Text='{Binding NewNumber}' Opacity='.45'/><TextBlock Grid.Column='3' Text='{Binding NewText}'/></Grid></DataTemplate>"); return list;
+src/WinKero.App/Controls/DiffViewerControl.cs:182:        control.FontSize = Math.Clamp(_services.Settings.FontSize, 8, 32);
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:211:                Content = new TextBox { Text = preview, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 260 },
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:224:        var query = new TextBox { PlaceholderText = "Search terminal output", MinWidth = 460 };
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:225:        var results = new ListView { MinHeight = 260, MaxHeight = 420, SelectionMode = ListViewSelectionMode.None, IsTabStop = false };
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:226:        var count = new TextBlock { Opacity = 0.62, FontSize = 11 };
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:234:        var panel = new StackPanel { Spacing = 8, Children = { query, count, results } };
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:279:            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(split.Ratio, GridUnitType.Star), MinWidth = 80 });
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:280:            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5) });
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:281:            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - split.Ratio, GridUnitType.Star), MinWidth = 80 });
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:286:            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(split.Ratio, GridUnitType.Star), MinHeight = 60 });
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:287:            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(5) });
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:288:            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1 - split.Ratio, GridUnitType.Star), MinHeight = 60 });
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:305:            if (split.Orientation == SplitOrientation.Horizontal) { grid.ColumnDefinitions[0].Width = new GridLength(next, GridUnitType.Star); grid.ColumnDefinitions[2].Width = new GridLength(1 - next, GridUnitType.Star); }
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:306:            else { grid.RowDefinitions[0].Height = new GridLength(next, GridUnitType.Star); grid.RowDefinitions[2].Height = new GridLength(1 - next, GridUnitType.Star); }
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:325:        var grid = new Grid(); grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(30) }); grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:333:        var grid = new Grid { Background = (Brush)Application.Current.Resources["WinKeroSidebarBrush"], Padding = new Thickness(7, 0, 3, 0) };
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:334:        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:335:        var title = new TextBlock { Text = PaneTitle(leaf), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:336:        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 0 };
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:337:        var split = new DropDownButton { Content = new FontIcon { Glyph = "\uE90E", FontSize = 10 }, Padding = new Thickness(7, 3, 7, 3), MinWidth = 28, MinHeight = 26, Flyout = BuildSplitMenu(leaf) };
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:338:        var more = new DropDownButton { Content = new FontIcon { Glyph = "\uE712", FontSize = 11 }, Padding = new Thickness(7, 3, 7, 3), MinWidth = 28, MinHeight = 26, Flyout = BuildPaneMenu(leaf) };
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:449:        var container = new Grid(); var progress = new ProgressRing { IsActive = true, Width = 28, Height = 28, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; container.Children.Add(progress);
+src/WinKero.App/Controls/PaneWorkspaceControl.cs:472:        var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Spacing = 8, MaxWidth = 480 };
+src/WinKero.App/Dialogs/CommandPaletteDialog.cs:63:            MaxHeight = 460
+src/WinKero.App/Dialogs/CommandPaletteDialog.cs:72:            FontSize = 11,
+src/WinKero.App/Dialogs/CommandPaletteDialog.cs:73:            Margin = new Thickness(4, 0, 4, 0),
+src/WinKero.App/Dialogs/CommandPaletteDialog.cs:77:        var panel = new Grid { Width = 680, MinHeight = 360 };
+src/WinKero.App/Dialogs/CommandPaletteDialog.cs:78:        panel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+src/WinKero.App/Dialogs/CommandPaletteDialog.cs:79:        panel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+src/WinKero.App/Dialogs/CommandPaletteDialog.cs:80:        panel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+src/WinKero.App/Dialogs/UnsavedChangesPrompt.cs:21:        var panel = new StackPanel { Spacing = 10, MaxWidth = 560 };
+src/WinKero.App/Dialogs/UnsavedChangesPrompt.cs:31:        var list = new StackPanel { Spacing = 4 };
+src/WinKero.App/MainWindow.xaml:7:            <RowDefinition Height="40" />
+src/WinKero.App/MainWindow.xaml:8:            <RowDefinition Height="*" />
+src/WinKero.App/MainWindow.xaml:11:        <Grid x:Name="AppTitleBar" Grid.Row="0" Background="{ThemeResource WinKeroSidebarBrush}" Padding="8,0,148,0">
+src/WinKero.App/MainWindow.xaml:13:                <ColumnDefinition Width="Auto" />
+src/WinKero.App/MainWindow.xaml:14:                <ColumnDefinition Width="Auto" />
+src/WinKero.App/MainWindow.xaml:15:                <ColumnDefinition Width="*" />
+src/WinKero.App/MainWindow.xaml:16:                <ColumnDefinition Width="Auto" />
+src/WinKero.App/MainWindow.xaml:17:                <ColumnDefinition Width="Auto" />
+src/WinKero.App/MainWindow.xaml:20:                <FontIcon Glyph="&#xE700;" FontSize="12" />
+src/WinKero.App/MainWindow.xaml:22:            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="8,0,0,0">
+src/WinKero.App/MainWindow.xaml:23:                <TextBlock Text="WinKero" FontWeight="SemiBold" FontSize="13" />
+src/WinKero.App/MainWindow.xaml:28:                <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE721;" FontSize="12" /><TextBlock Text="Command" FontSize="12" /></StackPanel>
+src/WinKero.App/MainWindow.xaml:31:                <FontIcon Glyph="&#xE90E;" FontSize="12" />
+src/WinKero.App/MainWindow.xaml:37:                <ColumnDefinition x:Name="LeftColumn" Width="200" MinWidth="0" />
+src/WinKero.App/MainWindow.xaml:38:                <ColumnDefinition x:Name="LeftSplitterColumn" Width="4" />
+src/WinKero.App/MainWindow.xaml:39:                <ColumnDefinition Width="*" MinWidth="360" />
+src/WinKero.App/MainWindow.xaml:40:                <ColumnDefinition x:Name="RightSplitterColumn" Width="4" />
+src/WinKero.App/MainWindow.xaml:41:                <ColumnDefinition x:Name="RightColumn" Width="340" MinWidth="0" />
+src/WinKero.App/MainWindow.xaml:45:                <Grid Padding="8">
+src/WinKero.App/MainWindow.xaml:46:                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+src/WinKero.App/MainWindow.xaml:47:                    <Grid Margin="2,0,2,7">
+src/WinKero.App/MainWindow.xaml:49:                        <Button x:Name="NewProjectButton" HorizontalAlignment="Right" Style="{StaticResource CompactIconButtonStyle}" ToolTipService.ToolTip="Open project folder"><FontIcon Glyph="&#xE710;" FontSize="12" /></Button>
+src/WinKero.App/MainWindow.xaml:54:                                <Grid Padding="4,5" MinWidth="120">
+src/WinKero.App/MainWindow.xaml:55:                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+src/WinKero.App/MainWindow.xaml:56:                                    <FontIcon Glyph="&#xE8B7;" FontSize="14" Margin="0,1,8,0" />
+src/WinKero.App/MainWindow.xaml:57:                                    <StackPanel Grid.Column="1" Spacing="1">
+src/WinKero.App/MainWindow.xaml:65:                    <Grid Grid.Row="2" Margin="0,7,0,0">
+src/WinKero.App/MainWindow.xaml:66:                        <Button x:Name="SettingsButton" Style="{StaticResource CompactIconButtonStyle}" ToolTipService.ToolTip="Settings"><FontIcon Glyph="&#xE713;" FontSize="13" /></Button>
+src/WinKero.App/MainWindow.xaml:67:                        <Button x:Name="NewWindowButton" HorizontalAlignment="Right" Style="{StaticResource CompactIconButtonStyle}" ToolTipService.ToolTip="New window"><FontIcon Glyph="&#xE8A7;" FontSize="13" /></Button>
+src/WinKero.App/MainWindow.xaml:74:                <Grid.RowDefinitions><RowDefinition Height="38" /><RowDefinition Height="*" /><RowDefinition Height="32" /></Grid.RowDefinitions>
+src/WinKero.App/MainWindow.xaml:77:                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="0" Margin="0,0,2,0" Background="{ThemeResource WinKeroPaneBrush}">
+src/WinKero.App/MainWindow.xaml:78:                        <SplitButton x:Name="NewSessionSplitButton" ToolTipService.ToolTip="New terminal session" Padding="8,4"><FontIcon Glyph="&#xE710;" FontSize="11" /></SplitButton>
+src/WinKero.App/MainWindow.xaml:83:                    <Border x:Name="PaneDropHint" Visibility="Collapsed" IsHitTestVisible="False" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" BorderThickness="2" Background="#220078D4" CornerRadius="5" Margin="8" />
+src/WinKero.App/MainWindow.xaml:85:                <Grid x:Name="StatusToolbar" Grid.Row="2" Padding="9,0" Background="{ThemeResource WinKeroSidebarBrush}" BorderBrush="{ThemeResource WinKeroBorderBrush}" BorderThickness="0,1,0,0">
+src/WinKero.App/MainWindow.xaml:86:                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+src/WinKero.App/MainWindow.xaml:87:                        <Button x:Name="BranchButton" Style="{StaticResource CompactIconButtonStyle}" Padding="4,1" MinHeight="24"><StackPanel Orientation="Horizontal" Spacing="5"><FontIcon Glyph="&#xE8A1;" FontSize="11" /><TextBlock x:Name="BranchText" Text="No Git Repository" FontSize="11" /></StackPanel></Button>
+src/WinKero.App/MainWindow.xaml:88:                        <TextBlock x:Name="AddedText" Text="" FontSize="11" Foreground="{ThemeResource WinKeroMutedBrush}" VerticalAlignment="Center" />
+src/WinKero.App/MainWindow.xaml:89:                        <TextBlock x:Name="DeletedText" Text="" FontSize="11" Foreground="{ThemeResource WinKeroMutedBrush}" VerticalAlignment="Center" />
+src/WinKero.App/MainWindow.xaml:90:                        <TextBlock x:Name="CleanStateText" Text="" FontSize="11" VerticalAlignment="Center" />
+src/WinKero.App/MainWindow.xaml:92:                    <TextBlock x:Name="ProjectPathText" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource QuietCaptionStyle}" TextTrimming="CharacterEllipsis" MaxWidth="440" />
+src/WinKero.App/MainWindow.xaml:99:                    <Grid.RowDefinitions><RowDefinition Height="42" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+src/WinKero.App/MainWindow.xaml:100:                    <SelectorBar x:Name="RightPanelSelector" Margin="7,5" SelectionChanged="RightPanelSelector_SelectionChanged">
+src/WinKero.App/MainWindow.xaml:110:        <InfoBar x:Name="GlobalInfoBar" Grid.Row="1" IsOpen="False" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" MaxWidth="700" IsClosable="True" />
+src/WinKero.App/MainWindow.xaml.cs:96:            LeftSidebarWidth = LeftColumn.Width.IsAbsolute ? LeftColumn.Width.Value : _state.LeftSidebarWidth,
+src/WinKero.App/MainWindow.xaml.cs:97:            RightSidebarWidth = RightColumn.Width.IsAbsolute ? RightColumn.Width.Value : _state.RightSidebarWidth,
+src/WinKero.App/MainWindow.xaml.cs:98:            Width = appWindow.Size.Width,
+src/WinKero.App/MainWindow.xaml.cs:99:            Height = appWindow.Size.Height,
+src/WinKero.App/MainWindow.xaml.cs:280:        var box = new TextBox { PlaceholderText = "Session title", MinWidth = 320 };
+src/WinKero.App/MainWindow.xaml.cs:380:        var box = new TextBox { Text = project.DisplayTitle, MinWidth = 320 };
+src/WinKero.App/MainWindow.xaml.cs:508:        PaneDropHint.Width = direction is PaneSplitDirection.Left or PaneSplitDirection.Right ? Math.Max(80, PaneWorkspace.ActualWidth * 0.48) : double.NaN;
+src/WinKero.App/MainWindow.xaml.cs:509:        PaneDropHint.Height = direction is PaneSplitDirection.Up or PaneSplitDirection.Down ? Math.Max(60, PaneWorkspace.ActualHeight * 0.48) : double.NaN;
+src/WinKero.App/MainWindow.xaml.cs:653:        var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Spacing = 12, MaxWidth = 420 };
+src/WinKero.App/MainWindow.xaml.cs:654:        panel.Children.Add(new FontIcon { Glyph = "\uE8B7", FontSize = 34, Opacity = 0.7 });
+src/WinKero.App/MainWindow.xaml.cs:655:        panel.Children.Add(new TextBlock { Text = "Open a project folder to start", FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center });
+src/WinKero.App/MainWindow.xaml.cs:737:            var panel = new StackPanel { Width = 360, MaxHeight = 470, Spacing = 6, Padding = new Thickness(8) };
+src/WinKero.App/MainWindow.xaml.cs:739:            var list = new ListView { SelectionMode = ListViewSelectionMode.Single, MaxHeight = 350, IsItemClickEnabled = true };
+src/WinKero.App/MainWindow.xaml.cs:777:                    var box = new TextBox { PlaceholderText = "feature/my-branch", Width = 360 };
+src/WinKero.App/MainWindow.xaml.cs:818:        if (_activeRightPanel is Control panelControl) panelControl.FontSize = Math.Clamp(_services.Settings.SidebarFontSize, 9, 18);
+src/WinKero.App/MainWindow.xaml.cs:891:        ProjectList.FontSize = Math.Clamp(_services.Settings.SidebarFontSize, 9, 18);
+src/WinKero.App/MainWindow.xaml.cs:892:        RightPanelSelector.FontSize = Math.Clamp(_services.Settings.SidebarFontSize - 1, 9, 18);
+src/WinKero.App/MainWindow.xaml.cs:893:        SessionTabs.FontSize = Math.Clamp(_services.Settings.SidebarFontSize - 1, 9, 18);
+src/WinKero.App/MainWindow.xaml.cs:899:        var visible = LeftSidebar.Visibility != Visibility.Visible; LeftSidebar.Visibility = visible ? Visibility.Visible : Visibility.Collapsed; LeftResizeGrip.Visibility = LeftSidebar.Visibility; LeftColumn.Width = visible ? new GridLength(Math.Clamp(_state.LeftSidebarWidth, 160, 360)) : new GridLength(0); NotifyStateChanged();
+src/WinKero.App/MainWindow.xaml.cs:904:        var visible = RightSidebar.Visibility != Visibility.Visible; RightSidebar.Visibility = visible ? Visibility.Visible : Visibility.Collapsed; RightResizeGrip.Visibility = RightSidebar.Visibility; RightColumn.Width = visible ? new GridLength(Math.Clamp(_state.RightSidebarWidth, 280, 520)) : new GridLength(0); if (visible) _ = RefreshRightPanelAsync(); NotifyStateChanged();
+src/WinKero.App/MainWindow.xaml.cs:909:        LeftColumn.Width = _state.LeftSidebarVisible ? new GridLength(_state.LeftSidebarWidth) : new GridLength(0); LeftSidebar.Visibility = LeftResizeGrip.Visibility = _state.LeftSidebarVisible ? Visibility.Visible : Visibility.Collapsed;
+src/WinKero.App/MainWindow.xaml.cs:910:        RightColumn.Width = _state.RightSidebarVisible ? new GridLength(_state.RightSidebarWidth) : new GridLength(0); RightSidebar.Visibility = RightResizeGrip.Visibility = _state.RightSidebarVisible ? Visibility.Visible : Visibility.Collapsed;
+src/WinKero.App/MainWindow.xaml.cs:915:        if (sender is not UIElement element) return; element.CapturePointer(e.Pointer); _resizeStart = e.GetCurrentPoint(WorkspaceGrid).Position; _resizingLeft = ReferenceEquals(sender, LeftResizeGrip); _resizingRight = ReferenceEquals(sender, RightResizeGrip); _resizeWidth = _resizingLeft ? LeftColumn.ActualWidth : RightColumn.ActualWidth; e.Handled = true;
+src/WinKero.App/MainWindow.xaml.cs:920:        if (!_resizingLeft && !_resizingRight) return; var now = e.GetCurrentPoint(WorkspaceGrid).Position; if (_resizingLeft) LeftColumn.Width = new GridLength(Math.Clamp(_resizeWidth + now.X - _resizeStart.X, 160, 360)); else RightColumn.Width = new GridLength(Math.Clamp(_resizeWidth - (now.X - _resizeStart.X), 280, 520)); e.Handled = true;
+src/WinKero.App/Panels/FilesPanel.cs:30:    private readonly TextBlock _pathText = new() { FontSize = 10, Opacity = 0.6, TextTrimming = TextTrimming.CharacterEllipsis };
+src/WinKero.App/Panels/FilesPanel.cs:65:        var root = new Grid { Padding = new Thickness(8, 5, 8, 8) };
+src/WinKero.App/Panels/FilesPanel.cs:66:        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+src/WinKero.App/Panels/FilesPanel.cs:67:        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+src/WinKero.App/Panels/FilesPanel.cs:70:        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+src/WinKero.App/Panels/FilesPanel.cs:71:        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/Panels/FilesPanel.cs:73:        var names = new StackPanel { Spacing = 1 };
+src/WinKero.App/Panels/FilesPanel.cs:78:            FontSize = 12
+src/WinKero.App/Panels/FilesPanel.cs:395:        var grid = new Grid { Tag = model, Padding = new Thickness(1, 2, 1, 2) };
+src/WinKero.App/Panels/FilesPanel.cs:396:        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/Panels/FilesPanel.cs:397:        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/Panels/FilesPanel.cs:398:        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/Panels/FilesPanel.cs:406:            FontSize = 12,
+src/WinKero.App/Panels/FilesPanel.cs:407:            Margin = new Thickness(0, 0, 6, 0),
+src/WinKero.App/Panels/FilesPanel.cs:416:            FontSize = 11,
+src/WinKero.App/Panels/FilesPanel.cs:430:                FontSize = 10,
+src/WinKero.App/Panels/FilesPanel.cs:433:                Margin = new Thickness(7, 0, 2, 0),
+src/WinKero.App/Panels/FilesPanel.cs:660:            MinWidth = 300
+src/WinKero.App/Panels/FilesPanel.cs:709:        var box = new TextBox { Text = item.Name, MinWidth = 300, SelectionStart = 0, SelectionLength = item.Name.Length };
+src/WinKero.App/Panels/FilesPanel.cs:817:        var button = new Button { Content = new SymbolIcon(symbol), Padding = new Thickness(6, 3, 6, 3), MinWidth = 28, MinHeight = 28 };
+src/WinKero.App/Panels/GitPanel.cs:22:    private readonly StackPanel _changes = new() { Spacing = 8 };
+src/WinKero.App/Panels/GitPanel.cs:23:    private readonly StackPanel _history = new() { Spacing = 3 };
+src/WinKero.App/Panels/GitPanel.cs:24:    private readonly TextBox _commitMessage = new() { PlaceholderText = "Commit message", AcceptsReturn = true, MinHeight = 58, TextWrapping = TextWrapping.Wrap };
+src/WinKero.App/Panels/GitPanel.cs:25:    private readonly TextBlock _branch = new() { FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+src/WinKero.App/Panels/GitPanel.cs:26:    private readonly TextBlock _path = new() { FontSize = 10, Opacity = 0.55, TextTrimming = TextTrimming.CharacterEllipsis };
+src/WinKero.App/Panels/GitPanel.cs:28:    private readonly ProgressBar _progress = new() { IsIndeterminate = true, Visibility = Visibility.Collapsed, Height = 2 };
+src/WinKero.App/Panels/GitPanel.cs:46:        var root = new Grid(); root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+src/WinKero.App/Panels/GitPanel.cs:47:        var top = new StackPanel { Spacing = 6, Padding = new Thickness(8, 5, 8, 6) }; var header = new Grid(); header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/Panels/GitPanel.cs:48:        var labels = new StackPanel { Spacing = 1 }; labels.Children.Add(_branch); labels.Children.Add(_path); header.Children.Add(labels);
+src/WinKero.App/Panels/GitPanel.cs:51:        var overflow = new DropDownButton { Content = new SymbolIcon(Symbol.More), Padding = new Thickness(6, 3, 6, 3), MinWidth = 28, MinHeight = 28, Flyout = BuildOverflowMenu() }; buttons.Children.Add(overflow); Grid.SetColumn(buttons, 1); header.Children.Add(buttons); top.Children.Add(header); top.Children.Add(_filter); _filter.TextChanged += (_, e) => { if (e.Reason == AutoSuggestionBoxTextChangeReason.UserInput) RenderChanges(); }; top.Children.Add(_progress); root.Children.Add(top);
+src/WinKero.App/Panels/GitPanel.cs:52:        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; var body = new StackPanel { Spacing = 12, Padding = new Thickness(8, 3, 8, 12) };
+src/WinKero.App/Panels/GitPanel.cs:53:        body.Children.Add(new TextBlock { Text = "Changes", FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }); body.Children.Add(_changes); body.Children.Add(_commitMessage);
+src/WinKero.App/Panels/GitPanel.cs:59:        body.Children.Add(new TextBlock { Text = "Recent Commits", FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 0) }); body.Children.Add(_history); scroll.Content = body; Grid.SetRow(scroll, 1); root.Children.Add(scroll); Content = root;
+src/WinKero.App/Panels/GitPanel.cs:84:        if (files.Length == 0) _changes.Children.Add(new TextBlock { Text = "Working tree clean", FontSize = 11, Opacity = 0.65, Margin = new Thickness(2, 4, 0, 4) });
+src/WinKero.App/Panels/GitPanel.cs:89:        var list = files.ToArray(); if (list.Length == 0) return; _changes.Children.Add(new TextBlock { Text = $"{name}  {list.Length}", FontSize = 10, Opacity = 0.65, Margin = new Thickness(2, 2, 0, 0) }); foreach (var file in list) _changes.Children.Add(BuildFileRow(file, primary));
+src/WinKero.App/Panels/GitPanel.cs:94:        var grid = new Grid { Padding = new Thickness(2, 3, 0, 3) }; grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/Panels/GitPanel.cs:95:        var open = new Button { Content = new StackPanel { Children = { new TextBlock { Text = Path.GetFileName(file.Path), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis }, new TextBlock { Text = file.Path, FontSize = 9, Opacity = 0.5, TextTrimming = TextTrimming.CharacterEllipsis } } }, HorizontalContentAlignment = HorizontalAlignment.Left, HorizontalAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(4, 2, 4, 2) }; open.Click += (_, _) => _openDiff(file.Path, file.HasIndexChanges && !file.HasWorkTreeChanges); grid.Children.Add(open);
+src/WinKero.App/Panels/GitPanel.cs:219:            var row = new Button { HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(5, 4, 5, 4) }; var grid = new Grid(); grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); var subject = new TextBlock { Text = commit.Subject, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis }; grid.Children.Add(subject); var meta = new TextBlock { Text = $"{commit.ShortHash} · {commit.Author}{refs}", FontSize = 9, Opacity = 0.55, TextTrimming = TextTrimming.CharacterEllipsis }; Grid.SetRow(meta, 1); grid.Children.Add(meta); row.Content = grid; row.Click += (_, _) => _openCommitDiff(commit.Hash); row.ContextFlyout = CommitContext(commit); ToolTipService.SetToolTip(row, "Open commit diff"); _history.Children.Add(row);
+src/WinKero.App/Panels/GitPanel.cs:234:    private static Button Small(Symbol symbol, string tip) { var b = new Button { Content = new SymbolIcon(symbol), Padding = new Thickness(6, 3, 6, 3), MinWidth = 28, MinHeight = 28 }; ToolTipService.SetToolTip(b, tip); return b; }
+src/WinKero.App/Panels/InfoPanel.cs:19:    private readonly TextBlock _session = new() { FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+src/WinKero.App/Panels/InfoPanel.cs:20:    private readonly TextBlock _pid = new() { FontSize = 10, Opacity = 0.6 };
+src/WinKero.App/Panels/InfoPanel.cs:21:    private readonly TextBlock _currentDirectory = new() { FontSize = 10, TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
+src/WinKero.App/Panels/InfoPanel.cs:22:    private readonly TextBlock _projectDirectory = new() { FontSize = 10, TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
+src/WinKero.App/Panels/InfoPanel.cs:23:    private readonly StackPanel _processes = new() { Spacing = 3 };
+src/WinKero.App/Panels/InfoPanel.cs:24:    private readonly StackPanel _ports = new() { Spacing = 3 };
+src/WinKero.App/Panels/InfoPanel.cs:35:        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; var body = new StackPanel { Padding = new Thickness(10, 7, 10, 14), Spacing = 12 };
+src/WinKero.App/Panels/InfoPanel.cs:37:        var directory = Section("Directories"); directory.Children.Add(new TextBlock { Text = "Current Directory", FontSize = 10, Opacity = 0.55 }); directory.Children.Add(_currentDirectory); directory.Children.Add(new TextBlock { Text = "Project Directory", FontSize = 10, Opacity = 0.55, Margin = new Thickness(0, 5, 0, 0) }); directory.Children.Add(_projectDirectory);
+src/WinKero.App/Panels/InfoPanel.cs:38:        var quick = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(0, 4, 0, 0) };
+src/WinKero.App/Panels/InfoPanel.cs:39:        var explorer = new Button { Content = "Explorer", Padding = new Thickness(7, 3, 7, 3) }; explorer.Click += (_, _) => OpenExplorer(); quick.Children.Add(explorer);
+src/WinKero.App/Panels/InfoPanel.cs:40:        var code = new Button { Content = "VS Code", Padding = new Thickness(7, 3, 7, 3), IsEnabled = FindOnPath("code.cmd") is not null || FindOnPath("code.exe") is not null }; code.Click += (_, _) => OpenVsCode(); quick.Children.Add(code);
+src/WinKero.App/Panels/InfoPanel.cs:41:        var copy = new Button { Content = "Copy", Padding = new Thickness(7, 3, 7, 3) }; copy.Click += (_, _) => Copy(_project?.ResolvedDirectory ?? _project?.PinnedDirectory ?? string.Empty); quick.Children.Add(copy); directory.Children.Add(quick); body.Children.Add(directory);
+src/WinKero.App/Panels/InfoPanel.cs:47:        var p = new StackPanel { Spacing = 4 }; p.Children.Add(new TextBlock { Text = title, FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Opacity = 0.8 }); return p;
+src/WinKero.App/Panels/InfoPanel.cs:75:        var grid = new Grid { Padding = new Thickness(3, 3, 0, 3) }; grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/Panels/InfoPanel.cs:76:        var text = new StackPanel { Spacing = 1 }; text.Children.Add(new TextBlock { Text = process.Name, FontSize = 10, TextTrimming = TextTrimming.CharacterEllipsis }); text.Children.Add(new TextBlock { Text = $"PID {process.ProcessId} · {(process.CpuPercent is { } c ? c.ToString("0.0") + "%" : "—")} CPU · {FormatBytes(process.WorkingSetBytes)}", FontSize = 9, Opacity = 0.55 }); grid.Children.Add(text);
+src/WinKero.App/Panels/InfoPanel.cs:77:        var menu = new DropDownButton { Content = new SymbolIcon(Symbol.More), Padding = new Thickness(5, 2, 5, 2), MinWidth = 25, MinHeight = 24 }; var flyout = new MenuFlyout(); var terminate = new MenuFlyoutItem { Text = "Terminate" }; terminate.Click += async (_, _) => { if (!await _services.Processes.TerminateAsync(process.ProcessId, false)) _showError("Process did not exit", "The process did not respond to a graceful close. Use Force Kill if appropriate."); }; flyout.Items.Add(terminate); var kill = new MenuFlyoutItem { Text = "Force Kill" }; kill.Click += async (_, _) => await _services.Processes.TerminateAsync(process.ProcessId, true); flyout.Items.Add(kill); var copyPid = new MenuFlyoutItem { Text = "Copy PID" }; copyPid.Click += (_, _) => Copy(process.ProcessId.ToString()); flyout.Items.Add(copyPid); if (process.ExecutablePath is { } path) { var copyPath = new MenuFlyoutItem { Text = "Copy Executable Path" }; copyPath.Click += (_, _) => Copy(path); flyout.Items.Add(copyPath); } menu.Flyout = flyout; Grid.SetColumn(menu, 1); grid.Children.Add(menu); return grid;
+src/WinKero.App/Panels/InfoPanel.cs:82:        var button = new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(5, 4, 5, 4), Content = new TextBlock { Text = $"{port.Port}  ·  PID {port.ProcessId}", FontSize = 10 } }; button.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(port.LocalhostUri.AbsoluteUri) { UseShellExecute = true }); } catch (Exception ex) { _showError("Could not open localhost", ex.Message); } }; var menu = new MenuFlyout(); var copy = new MenuFlyoutItem { Text = "Copy URL" }; copy.Click += (_, _) => Copy(port.LocalhostUri.AbsoluteUri); menu.Items.Add(copy); var kill = new MenuFlyoutItem { Text = "Kill Process" }; kill.Click += async (_, _) => await _services.Processes.TerminateAsync(port.ProcessId, true); menu.Items.Add(kill); button.ContextFlyout = menu; return button;
+src/WinKero.App/Panels/InfoPanel.cs:88:    private static TextBlock Empty(string text) => new() { Text = text, FontSize = 10, Opacity = 0.5, Margin = new Thickness(3, 4, 0, 4) };
+src/WinKero.App/SettingsWindow.cs:42:        _navigation.Header = new TextBlock { Text = "Settings", FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) };
+src/WinKero.App/SettingsWindow.cs:135:        size.ValueChanged += async (_, e) => { if (!double.IsNaN(e.NewValue)) { _working = _working with { FontSize = e.NewValue }; UpdatePreview(); await SaveAsync(); } };
+src/WinKero.App/SettingsWindow.cs:142:        panel.Children.Add(new TextBlock { Text = "The pinned native Windows Terminal HWND bridge exposes live font family and size, but not font weight. WinKero does not fake a terminal weight control; this setting applies to the editor, diff viewer, and preview.", Opacity = 0.62, TextWrapping = TextWrapping.Wrap, MaxWidth = 680 });
+src/WinKero.App/SettingsWindow.cs:152:        size.ValueChanged += async (_, e) => { if (!double.IsNaN(e.NewValue)) { _working = _working with { SidebarFontSize = e.NewValue }; await SaveAsync(); } };
+src/WinKero.App/SettingsWindow.cs:182:        panel.Children.Add(new TextBlock { Text = "Restored history can contain secrets printed by terminal programs. WinKero bounds retained history per terminal and globally.", Opacity = 0.65, TextWrapping = TextWrapping.Wrap, MaxWidth = 680 });
+src/WinKero.App/SettingsWindow.cs:198:        var host = new StackPanel { Spacing = 4 };
+src/WinKero.App/SettingsWindow.cs:202:            var row = new Grid { ColumnSpacing = 8, Padding = new Thickness(8, 6, 8, 6), CornerRadius = new CornerRadius(6), Background = (Brush)Application.Current.Resources["WinKeroPaneBrush"] };
+src/WinKero.App/SettingsWindow.cs:203:            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+src/WinKero.App/SettingsWindow.cs:204:            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/SettingsWindow.cs:205:            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/SettingsWindow.cs:206:            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+src/WinKero.App/SettingsWindow.cs:207:            var text = new StackPanel { Spacing = 1 };
+src/WinKero.App/SettingsWindow.cs:209:            text.Children.Add(new TextBlock { Text = profile.IsAvailable ? $"{profile.Source} · {profile.ExecutablePath}" : $"Unavailable · {profile.ExecutablePath}", Opacity = 0.62, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
+src/WinKero.App/SettingsWindow.cs:214:            var up = new Button { Content = "↑", IsEnabled = index > 0, MinWidth = 32, Tag = profile };
+src/WinKero.App/SettingsWindow.cs:217:            var more = new DropDownButton { Content = "•••", MinWidth = 38 };
+src/WinKero.App/SettingsWindow.cs:293:        var args = new TextBox { Header = "Arguments — one argument per line", Text = string.Join(Environment.NewLine, profile.Arguments), AcceptsReturn = true, Height = 96, TextWrapping = TextWrapping.NoWrap };
+src/WinKero.App/SettingsWindow.cs:297:        var env = new TextBox { Header = "Environment overrides — KEY=VALUE, one per line", Text = string.Join(Environment.NewLine, profile.EnvironmentOverrides.Select(x => $"{x.Key}={x.Value}")), AcceptsReturn = true, Height = 110, TextWrapping = TextWrapping.NoWrap };
+src/WinKero.App/SettingsWindow.cs:301:        var stack = new StackPanel { Spacing = 8, Width = 620, Children = { name, executable, browseExe, args, new TextBlock { Text = "Starting directory policy", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }, startPolicy, cwd, env, icon, elevation, error } };
+src/WinKero.App/SettingsWindow.cs:302:        var dialog = new ContentDialog { XamlRoot = _root.XamlRoot, Title = isNew ? "Add Shell Profile" : "Edit Shell Profile", Content = new ScrollViewer { Content = stack, MaxHeight = 560 }, PrimaryButtonText = "Save", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Primary };
+src/WinKero.App/SettingsWindow.cs:400:        _preview.Margin = new Thickness(16);
+src/WinKero.App/SettingsWindow.cs:402:        return new Border { Margin = new Thickness(0, 14, 0, 0), CornerRadius = new CornerRadius(7), BorderThickness = new Thickness(1), BorderBrush = (Brush)Application.Current.Resources["WinKeroBorderBrush"], Background = (Brush)Application.Current.Resources["WinKeroTerminalBrush"], Child = _preview };
+src/WinKero.App/SettingsWindow.cs:408:        _preview.FontSize = _working.FontSize;
+src/WinKero.App/SettingsWindow.cs:427:        var panel = new StackPanel { Spacing = 10, Padding = new Thickness(24, 8, 28, 28), MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
+src/WinKero.App/SettingsWindow.cs:428:        panel.Children.Add(new TextBlock { Text = title, FontSize = 24, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+src/WinKero.App/SettingsWindow.cs:433:    private static TextBlock SectionHeader(string text) => new() { Text = text, FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 0) };

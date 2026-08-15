@@ -36,6 +36,7 @@ The Settings > Interface page stages a density selection locally.
 - **Save** persists the enum.
 - After persistence succeeds, the density resource is applied to the Settings visual root and all open WinKero main windows.
 - Compact -> Default/Legacy removes the Compact dictionary.
+- Legacy adds `DesignSystem/LegacyV011.xaml` at the visual root; Default/Compact use the base design-system dictionary merged after `XamlControlsResources`.
 - A restart is not the normal contract. A control that truly cannot refresh safely is an explicit exception and must be documented in `ui-audit.md`.
 
 ## Scope rules

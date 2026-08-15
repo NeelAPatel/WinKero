@@ -99,3 +99,11 @@ The standards pass tracks:
 - accessibility.
 
 If WinUI already owns the correct behavior, the preferred migration is to remove WinKero code and let WinUI do it.
+
+## Resource layout
+
+- `DesignSystem/WinKeroDesignSystem.xaml` contains WinKero-owned product geometry and semantic styles for Default/Compact.
+- `DesignSystem/LegacyV011.xaml` contains only compatibility overrides required to reproduce the stabilized v0.1.1 shell.
+- `UiDensityController` adds Microsoft's `Compact.xaml` only for Compact, or `LegacyV011.xaml` only for Legacy. Default adds neither profile override.
+
+Framework-owned styles are inherited rather than copied. System-control bridge styles use Microsoft public default-style keys where required (for example `DefaultButtonStyle`); WinUI controls such as `SplitButton` rely on the default style supplied by control metadata and intentionally omit `BasedOn`. Typography uses Microsoft styles such as `CaptionTextBlockStyle`, `BodyTextBlockStyle`, and `BodyStrongTextBlockStyle`.

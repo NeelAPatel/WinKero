@@ -10,6 +10,7 @@ namespace WinKero.App.DesignSystem;
 internal static class UiDensityController
 {
     private const string CompactResourceUri = "ms-appx:///Microsoft.UI.Xaml/DensityStyles/Compact.xaml";
+    private const string LegacyResourceUri = "ms-appx:///DesignSystem/LegacyV011.xaml";
 
     public static void Apply(FrameworkElement root, UiDensityMode mode)
     {
@@ -18,11 +19,18 @@ internal static class UiDensityController
         var dictionaries = root.Resources.MergedDictionaries;
         for (var index = dictionaries.Count - 1; index >= 0; index--)
         {
-            if (IsMicrosoftCompactDictionary(dictionaries[index]))
+            if (IsProfileDictionary(dictionaries[index]))
                 dictionaries.RemoveAt(index);
         }
 
-        if (mode == UiDensityMode.Compact)
+        if (mode == UiDensityMode.Legacy)
+        {
+            dictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri(LegacyResourceUri)
+            });
+        }
+        else if (mode == UiDensityMode.Compact)
         {
             dictionaries.Add(new ResourceDictionary
             {
@@ -31,6 +39,7 @@ internal static class UiDensityController
         }
     }
 
-    private static bool IsMicrosoftCompactDictionary(ResourceDictionary dictionary)
-        => string.Equals(dictionary.Source?.OriginalString, CompactResourceUri, StringComparison.OrdinalIgnoreCase);
+    private static bool IsProfileDictionary(ResourceDictionary dictionary)
+        => string.Equals(dictionary.Source?.OriginalString, CompactResourceUri, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(dictionary.Source?.OriginalString, LegacyResourceUri, StringComparison.OrdinalIgnoreCase);
 }

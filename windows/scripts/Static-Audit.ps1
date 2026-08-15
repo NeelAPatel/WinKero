@@ -16,7 +16,9 @@ try {
         'src/WinKero.Terminal.Native/WinKero.Terminal.Native.csproj',
         'src/WinKero.ProcessHost/WinKero.ProcessHost.csproj','src/WinKero.ElevatedHost/WinKero.ElevatedHost.csproj',
         'tests/WinKero.Core.Tests/WinKero.Core.Tests.csproj','tests/WinKero.IntegrationTests/WinKero.IntegrationTests.csproj',
-        'tests/WinKero.SmokeTests/WinKero.SmokeTests.csproj'
+        'tests/WinKero.SmokeTests/WinKero.SmokeTests.csproj',
+        'src/WinKero.App/DesignSystem/WinKeroDesignSystem.xaml',
+        'src/WinKero.App/DesignSystem/LegacyV011.xaml'
     ) | ForEach-Object { Require-File $_ }
 
     [xml]$packages = Get-Content Directory.Packages.props -Raw
@@ -50,6 +52,21 @@ try {
             if ($text -match $pattern) { $errors.Add("Forbidden scope marker '$pattern' found in $($file.FullName)") }
         }
         if ($text -match '(?i)\b(TODO|FIXME|TBD)\b') { $errors.Add("Unresolved implementation marker found in $($file.FullName)") }
+    }
+
+    $mainWindowXaml = Get-Content 'src/WinKero.App/MainWindow.xaml' -Raw
+    $appXaml = Get-Content 'src/WinKero.App/App.xaml' -Raw
+    if ($mainWindowXaml -match 'CompactIconButtonStyle|SidebarHeaderStyle|QuietCaptionStyle') {
+        $errors.Add('MainWindow still references pre-design-system shell style keys.')
+    }
+    if ($appXaml -match 'x:Key="CompactIconButtonStyle"|x:Key="SidebarHeaderStyle"|x:Key="QuietCaptionStyle"') {
+        $errors.Add('App.xaml still defines pre-design-system shell style keys.')
+    }
+
+    $designSystemXaml = Get-Content 'src/WinKero.App/DesignSystem/WinKeroDesignSystem.xaml' -Raw
+    $legacyDensityXaml = Get-Content 'src/WinKero.App/DesignSystem/LegacyV011.xaml' -Raw
+    if (($designSystemXaml + $legacyDensityXaml) -match 'BasedOn="\{StaticResource SplitButtonStyle\}"') {
+        $errors.Add('SplitButton styles must not use the non-public SplitButtonStyle resource key; WinUI SplitButton receives its default style from control metadata.')
     }
 
     $solutionText = Get-Content WinKero.slnx -Raw

@@ -10,14 +10,14 @@ Status values:
 
 | Surface | Current owner guess | Status | First-pass direction |
 | --- | --- | --- | --- |
-| App-level `CompactIconButtonStyle` | Legacy WinKero override | Audit | Rename/re-scope or remove usages; do not confuse with Microsoft Compact. |
+| Legacy shell icon-button override | WinKero compatibility profile | Migrated | Isolated to `DesignSystem/LegacyV011.xaml`; Default/Compact use Microsoft `DefaultButtonStyle`. |
 | App theme brushes | WinKero identity | Legacy | Preserve unless visual-design work explicitly changes them. |
-| Main title bar | WinKero + Windows windowing | Legacy | Separate title-bar pass; do not force into generic control density. |
-| Left project sidebar | mixed product layout/native ListView | Legacy | Centralize product geometry; inherit native list behavior where practical. |
-| Session TabView strip | mixed shell/native TabView | Legacy | Keep TabView native; shell owns container geometry. |
-| New-session SplitButton | native control + legacy explicit padding | Legacy | Remove template-fighting values where framework behavior suffices. |
-| Status bar | WinKero shell | Legacy | Centralize intentional shell metrics; audit 11px typography and button override. |
-| Right SelectorBar | native SelectorBar + legacy container | Legacy | Keep native control; audit margin/row constraints before overriding resources. |
+| Main title bar | WinKero + Windows windowing | Audit | Product geometry centralized; interactive-title-bar/windowing behavior remains a separate pass. |
+| Left project sidebar | mixed product layout/native ListView | Audit | Sidebar/product geometry centralized; ListView item/content migration remains later. |
+| Session TabView strip | mixed shell/native TabView | Migrated | 38px shell row is centralized; TabView itself remains native. |
+| New-session SplitButton | Microsoft WinUI control | Migrated | Default/Compact rely on the default style supplied by SplitButton metadata; no private/internal style key is referenced. v0.1.1 padding exists only in Legacy. |
+| Status bar | WinKero shell + Microsoft controls/type ramp | Migrated | Shell row/padding centralized; Default/Compact use native Button and Caption typography; Legacy preserves 11px/24px overrides. |
+| Right SelectorBar | Microsoft SelectorBar + WinKero host | Migrated | Default/Compact use Auto host row and no outer constraint; Legacy restores 42px row + 7,5 margin. |
 | Settings | native controls + programmatic layout | Infrastructure | Density selector added; broader sizing migration later. |
 | Files panel | mixed WinKero content/native controls | Legacy | Compact is a candidate for native controls; preserve lazy/materialized tree architecture. |
 | Git panel | mixed WinKero content/native controls | Legacy | Audit small fonts/actions; prefer native sizing. |
